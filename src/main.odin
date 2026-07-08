@@ -27,24 +27,16 @@ Operand :: union {
 Instr :: union {
 	InstrAdd,
 	InstrSub,
+	InstrMul,
+	InstrDiv,
 	InstrPrint,
 }
 
-InstrAdd :: struct {
-	dest: Temp,
-	left: Operand,
-	right: Operand,
-}
-
-InstrSub :: struct {
-	dest: Temp,
-	left: Operand,
-	right: Operand,
-}
-
-InstrPrint :: struct {
-	source: Operand,
-}
+InstrAdd   :: struct { dest: Temp, left: Operand, right: Operand }
+InstrSub   :: struct { dest: Temp, left: Operand, right: Operand }
+InstrMul   :: struct { dest: Temp, left: Operand, right: Operand }
+InstrDiv   :: struct { dest: Temp, left: Operand, right: Operand }
+InstrPrint :: struct { source: Operand }
 
 o_tmp :: proc(name: string, type: Type) -> Temp {
 	return { name = name, type = type}
@@ -98,6 +90,14 @@ i_sub :: proc(dest: Temp, left: Operand, right: Operand) -> InstrSub {
 	return { dest = dest, left = left, right = right }
 }
 
+i_mul :: proc(dest: Temp, left: Operand, right: Operand) -> InstrMul {
+	return { dest = dest, left = left, right = right }
+}
+
+i_div :: proc(dest: Temp, left: Operand, right: Operand) -> InstrDiv {
+	return { dest = dest, left = left, right = right }
+}
+
 i_print :: proc(source: Operand) -> InstrPrint {
 	return { source = source }
 }
@@ -135,6 +135,8 @@ eval :: proc(env: ^Env, instr: Instr) {
 	switch it in instr {
 		case InstrAdd: eval_add(env, it)
 		case InstrSub: eval_sub(env, it)
+		case InstrMul: eval_mul(env, it)
+		case InstrDiv: eval_div(env, it)
 		case InstrPrint: eval_print(env, it)
 	}
 }
@@ -178,6 +180,50 @@ eval_sub :: proc(env: ^Env, instr: InstrSub) {
 		case .I64:	result = left.(i64) - right.(i64)
 		case .F32:	result = left.(f32) - right.(f32)
 		case .F64:	result = left.(f64) - right.(f64)
+	}
+
+	env[instr.dest.name] = result
+}
+
+eval_mul :: proc(env: ^Env, instr: InstrMul) {
+	left := resolve(env, instr.left);
+	right := resolve(env, instr.right);
+
+	result: Constant
+
+	switch (instr.dest.type) {
+		case .U8:	result = left.(u8) * right.(u8)
+		case .U16:	result = left.(u16) * right.(u16)
+		case .U32:	result = left.(u32) * right.(u32)
+		case .U64:	result = left.(u64) * right.(u64)
+		case .I8:	result = left.(i8) * right.(i8)
+		case .I16:	result = left.(i16) * right.(i16)
+		case .I32:	result = left.(i32) * right.(i32)
+		case .I64:	result = left.(i64) * right.(i64)
+		case .F32:	result = left.(f32) * right.(f32)
+		case .F64:	result = left.(f64) * right.(f64)
+	}
+
+	env[instr.dest.name] = result
+}
+
+eval_div :: proc(env: ^Env, instr: InstrDiv) {
+	left := resolve(env, instr.left);
+	right := resolve(env, instr.right);
+
+	result: Constant
+
+	switch (instr.dest.type) {
+		case .U8:	result = left.(u8) / right.(u8)
+		case .U16:	result = left.(u16) / right.(u16)
+		case .U32:	result = left.(u32) / right.(u32)
+		case .U64:	result = left.(u64) / right.(u64)
+		case .I8:	result = left.(i8) / right.(i8)
+		case .I16:	result = left.(i16) / right.(i16)
+		case .I32:	result = left.(i32) / right.(i32)
+		case .I64:	result = left.(i64) / right.(i64)
+		case .F32:	result = left.(f32) / right.(f32)
+		case .F64:	result = left.(f64) / right.(f64)
 	}
 
 	env[instr.dest.name] = result
