@@ -2,569 +2,194 @@ package main
 
 import "core:fmt"
 
-Type :: enum {
-    U8, U16, U32, U64,
-    I8, I16, I32, I64,
-    F32, F64,
-    Bool,
-}
-
-Temp :: struct {
-    name: string,
-    type: Type,
-}
-
-Constant :: union {
-    u8, u16, u32, u64,
-    i8, i16, i32, i64,
-    f32, f64,
-    bool,
-}
-
-Operand :: union {
-    Temp,
-    Constant,
-}
-
-Instr :: union {
-    InstrAdd,
-    InstrSub,
-    InstrMul,
-    InstrDiv,
-
-    InstrAnd,
-    InstrOr,
-    InstrXor,
-    InstrShl,
-    InstrShr,
-
-    InstrCmpEq,
-    InstrCmpNe,
-    InstrCmpLt,
-    InstrCmpLe,
-    InstrCmpGt,
-    InstrCmpGe,
-
-    InstrPrint,
-}
-
-InstrAdd :: struct { dest: Temp, left: Operand, right: Operand }
-InstrSub :: struct { dest: Temp, left: Operand, right: Operand }
-InstrMul :: struct { dest: Temp, left: Operand, right: Operand }
-InstrDiv :: struct { dest: Temp, left: Operand, right: Operand }
-
-InstrAnd :: struct { dest: Temp, left, right: Operand }
-InstrOr  :: struct { dest: Temp, left, right: Operand }
-InstrXor :: struct { dest: Temp, left, right: Operand }
-InstrShl :: struct { dest: Temp, left, right: Operand }
-InstrShr :: struct { dest: Temp, left, right: Operand }
-
-InstrCmpEq :: struct { dest: Temp, left: Operand, right: Operand }
-InstrCmpNe :: struct { dest: Temp, left: Operand, right: Operand }
-InstrCmpLt :: struct { dest: Temp, left: Operand, right: Operand }
-InstrCmpLe :: struct { dest: Temp, left: Operand, right: Operand }
-InstrCmpGt :: struct { dest: Temp, left: Operand, right: Operand }
-InstrCmpGe :: struct { dest: Temp, left: Operand, right: Operand }
-
-InstrPrint :: struct { source: Operand }
-
-o_tmp :: proc(name: string, type: Type) -> Temp {
-    return { name = name, type = type}
-}
-
-o_u8 :: proc(num: u8) -> Constant {
-    return num
-}
-
-o_u16 :: proc(num: u16) -> Constant {
-    return num
-}
-
-o_u32 :: proc(num: u32) -> Constant {
-    return num
-}
-
-o_u64 :: proc(num: u64) -> Constant {
-    return num
-}
-
-o_i8 :: proc(num: i8) -> Constant {
-    return num
-}
-
-o_i16 :: proc(num: i16) -> Constant {
-    return num
-}
-
-o_i32 :: proc(num: i32) -> Constant {
-    return num
-}
-
-o_i64 :: proc(num: i64) -> Constant {
-    return num
-}
-
-o_f32 :: proc(num: f32) -> Constant {
-    return num
-}
-
-o_f64 :: proc(num: f64) -> Constant {
-    return num
-}
-
-o_bool :: proc(value: bool) -> Constant {
-    return value
-}
-
-i_add :: proc(dest: Temp, left: Operand, right: Operand) -> InstrAdd {
-    return { dest = dest, left = left, right = right }
-}
-
-i_sub :: proc(dest: Temp, left: Operand, right: Operand) -> InstrSub {
-    return { dest = dest, left = left, right = right }
-}
-
-i_mul :: proc(dest: Temp, left: Operand, right: Operand) -> InstrMul {
-    return { dest = dest, left = left, right = right }
-}
-
-i_div :: proc(dest: Temp, left: Operand, right: Operand) -> InstrDiv {
-    return { dest = dest, left = left, right = right }
-}
-
-i_and :: proc(dest: Temp, left, right: Operand) -> InstrAnd {
-	return { dest = dest, left = left, right = right }
-}
-
-i_or :: proc(dest: Temp, left, right: Operand) -> InstrOr  {
-	return { dest = dest, left = left, right = right }
-}
-
-i_xor :: proc(dest: Temp, left, right: Operand) -> InstrXor {
-	return { dest = dest, left = left, right = right }
-}
-
-i_shl :: proc(dest: Temp, left, right: Operand) -> InstrShl {
-	return { dest = dest, left = left, right = right }
-}
-
-i_shr :: proc(dest: Temp, left, right: Operand) -> InstrShr {
-	return { dest = dest, left = left, right = right }
-}
-
-i_cmp_eq :: proc(dest: Temp, left: Operand, right: Operand) -> InstrCmpEq {
-    return { dest = dest, left = left, right = right }
-}
-
-i_cmp_ne :: proc(dest: Temp, left: Operand, right: Operand) -> InstrCmpNe {
-    return { dest = dest, left = left, right = right }
-}
-
-i_cmp_lt :: proc(dest: Temp, left: Operand, right: Operand) -> InstrCmpLt {
-    return { dest = dest, left = left, right = right }
-}
-
-i_cmp_le :: proc(dest: Temp, left: Operand, right: Operand) -> InstrCmpLe {
-    return { dest = dest, left = left, right = right }
-}
-
-i_cmp_gt :: proc(dest: Temp, left: Operand, right: Operand) -> InstrCmpGt {
-    return { dest = dest, left = left, right = right }
-}
-
-i_cmp_ge :: proc(dest: Temp, left: Operand, right: Operand) -> InstrCmpGe {
-    return { dest = dest, left = left, right = right }
-}
-
-i_print :: proc(source: Operand) -> InstrPrint {
-    return { source = source }
-}
-
-Env :: map[string]Constant
+// AI GENERATED TESTS
 
 main :: proc() {
-    instrs: [dynamic]Instr
+    test_arithmetic()
+    test_neg()
+    test_floats()
+    test_bitwise()
+    test_shifts()
+    test_comparisons()
+    test_pythagoras()
+    test_wide_types()
+}
 
-    t1 := o_tmp("t1", .U64)
-    append(&instrs, i_add(t1, o_u64(34), o_u64(35)))
-    t2 := o_tmp("t2", .U64)
-    append(&instrs, i_add(t2, t1, o_u64(10)))
-    t3 := o_tmp("t3", .U64)
-    append(&instrs, i_sub(t3, t2, o_u64(10)))
-    append(&instrs, i_print(t3))
-
+run :: proc(instrs: [dynamic]Instr) {
     env: Env
-
     for instr in instrs {
         eval(&env, instr)
     }
 }
 
-resolve :: proc(env: ^Env, op: Operand) -> Constant {
-    switch it in op {
-        case Temp:     return env[it.name]
-        case Constant: return it
-    }
+// (2 + 3) * 4 - 5, then div and mod by 4.
+// Prints: 15, 3, 3
+test_arithmetic :: proc() {
+    fmt.println("=== arithmetic (u32) ===")
+    instrs: [dynamic]Instr
 
-    fmt.panicf("Failed to resolve %v", op)
+    a := o_tmp("a", .U32)                              // 5
+    append(&instrs, i_add(a, o_u32(2), o_u32(3)))
+    b := o_tmp("b", .U32)                              // 20
+    append(&instrs, i_mul(b, a, o_u32(4)))
+    c := o_tmp("c", .U32)                              // 15
+    append(&instrs, i_sub(c, b, o_u32(5)))
+    d := o_tmp("d", .U32)                              // 3
+    append(&instrs, i_div(d, c, o_u32(4)))
+    e := o_tmp("e", .U32)                              // 3
+    append(&instrs, i_mod(e, c, o_u32(4)))
+
+    append(&instrs, i_print(c))
+    append(&instrs, i_print(d))
+    append(&instrs, i_print(e))
+    run(instrs)
 }
 
-eval :: proc(env: ^Env, instr: Instr) {
-    switch it in instr {
-        case InstrAdd: eval_add(env, it)
-        case InstrSub: eval_sub(env, it)
-        case InstrMul: eval_mul(env, it)
-        case InstrDiv: eval_div(env, it)
+// -(10) + 3 on i32.
+// Prints: -10, -7
+test_neg :: proc() {
+    fmt.println("=== neg (i32) ===")
+    instrs: [dynamic]Instr
 
-        case InstrAnd:   eval_and(env, it)
-        case InstrOr:    eval_or (env, it)
-        case InstrXor:   eval_xor(env, it)
-        case InstrShl:   eval_shl(env, it)
-        case InstrShr:   eval_shr(env, it)
+    a := o_tmp("a", .I32)                              // -10
+    append(&instrs, i_neg(a, o_i32(10)))
+    b := o_tmp("b", .I32)                              // -7
+    append(&instrs, i_add(b, a, o_i32(3)))
 
-        case InstrCmpEq: eval_cmp_eq(env, it)
-        case InstrCmpNe: eval_cmp_ne(env, it)
-        case InstrCmpLt: eval_cmp_lt(env, it)
-        case InstrCmpLe: eval_cmp_le(env, it)
-        case InstrCmpGt: eval_cmp_gt(env, it)
-        case InstrCmpGe: eval_cmp_ge(env, it)
-
-        case InstrPrint: eval_print(env, it)
-    }
+    append(&instrs, i_print(a))
+    append(&instrs, i_print(b))
+    run(instrs)
 }
 
-eval_add :: proc(env: ^Env, instr: InstrAdd) {
-    left := resolve(env, instr.left)
-    right := resolve(env, instr.right)
+// Circle area for r=5: pi * r * r ≈ 78.54  (f64)
+// Prints: 25.0, 78.53975
+test_floats :: proc() {
+    fmt.println("=== floats (f64) ===")
+    instrs: [dynamic]Instr
 
-    result: Constant
+    r2 := o_tmp("r2", .F64)                            // 25.0
+    append(&instrs, i_mul(r2, o_f64(5.0), o_f64(5.0)))
+    area := o_tmp("area", .F64)                        // ~78.54
+    append(&instrs, i_mul(area, o_f64(3.14159), r2))
 
-    switch (instr.dest.type) {
-        case .U8:	result = left.(u8) + right.(u8)
-        case .U16:	result = left.(u16) + right.(u16)
-        case .U32:	result = left.(u32) + right.(u32)
-        case .U64:	result = left.(u64) + right.(u64)
-        case .I8:	result = left.(i8) + right.(i8)
-        case .I16:	result = left.(i16) + right.(i16)
-        case .I32:	result = left.(i32) + right.(i32)
-        case .I64:	result = left.(i64) + right.(i64)
-        case .F32:	result = left.(f32) + right.(f32)
-        case .F64:	result = left.(f64) + right.(f64)
-        case .Bool: panic("Result of an add instruction cannot be a bool")
-    }
-
-    env[instr.dest.name] = result
+    append(&instrs, i_print(r2))
+    append(&instrs, i_print(area))
+    run(instrs)
 }
 
-eval_sub :: proc(env: ^Env, instr: InstrSub) {
-    left := resolve(env, instr.left)
-    right := resolve(env, instr.right)
+// Bitwise on u8. Prints: 48 (0x30), 255, 240, 15
+test_bitwise :: proc() {
+    fmt.println("=== bitwise (u8) ===")
+    instrs: [dynamic]Instr
 
-    result: Constant
+    a := o_tmp("a", .U8)                               // 0xF0 & 0x3C = 0x30
+    append(&instrs, i_and(a, o_u8(0xF0), o_u8(0x3C)))
+    b := o_tmp("b", .U8)                               // 0xF0 | 0x0F = 0xFF
+    append(&instrs, i_or(b, o_u8(0xF0), o_u8(0x0F)))
+    c := o_tmp("c", .U8)                               // 0xFF ^ 0x0F = 0xF0
+    append(&instrs, i_xor(c, o_u8(0xFF), o_u8(0x0F)))
+    d := o_tmp("d", .U8)                               // ~0xF0 = 0x0F
+    append(&instrs, i_not(d, o_u8(0xF0)))
 
-    switch (instr.dest.type) {
-        case .U8:	result = left.(u8) - right.(u8)
-        case .U16:	result = left.(u16) - right.(u16)
-        case .U32:	result = left.(u32) - right.(u32)
-        case .U64:	result = left.(u64) - right.(u64)
-        case .I8:	result = left.(i8) - right.(i8)
-        case .I16:	result = left.(i16) - right.(i16)
-        case .I32:	result = left.(i32) - right.(i32)
-        case .I64:	result = left.(i64) - right.(i64)
-        case .F32:	result = left.(f32) - right.(f32)
-        case .F64:	result = left.(f64) - right.(f64)
-        case .Bool: panic("Result of a sub instruction cannot be a bool")
-    }
-
-    env[instr.dest.name] = result
+    append(&instrs, i_print(a))
+    append(&instrs, i_print(b))
+    append(&instrs, i_print(c))
+    append(&instrs, i_print(d))
+    run(instrs)
 }
 
-eval_mul :: proc(env: ^Env, instr: InstrMul) {
-    left := resolve(env, instr.left)
-    right := resolve(env, instr.right)
+// 1 << 4, 256 >> 4, and a signed shift.
+// Prints: 16, 16, -1  (i8 -128 >> 7 with arithmetic right-shift = -1)
+test_shifts :: proc() {
+    fmt.println("=== shifts ===")
+    instrs: [dynamic]Instr
 
-    result: Constant
+    a := o_tmp("a", .U32)                              // 16
+    append(&instrs, i_shl(a, o_u32(1), o_u32(4)))
+    b := o_tmp("b", .U32)                              // 16
+    append(&instrs, i_shr(b, o_u32(256), o_u32(4)))
+    c := o_tmp("c", .I8)                               // -1 (sign-extending shr)
+    append(&instrs, i_shr(c, o_i8(-128), o_i8(7)))
 
-    switch (instr.dest.type) {
-        case .U8:	result = left.(u8) * right.(u8)
-        case .U16:	result = left.(u16) * right.(u16)
-        case .U32:	result = left.(u32) * right.(u32)
-        case .U64:	result = left.(u64) * right.(u64)
-        case .I8:	result = left.(i8) * right.(i8)
-        case .I16:	result = left.(i16) * right.(i16)
-        case .I32:	result = left.(i32) * right.(i32)
-        case .I64:	result = left.(i64) * right.(i64)
-        case .F32:	result = left.(f32) * right.(f32)
-        case .F64:	result = left.(f64) * right.(f64)
-        case .Bool: panic("Result of a mul instruction cannot be a bool")
-    }
-
-    env[instr.dest.name] = result
+    append(&instrs, i_print(a))
+    append(&instrs, i_print(b))
+    append(&instrs, i_print(c))
+    run(instrs)
 }
 
-eval_div :: proc(env: ^Env, instr: InstrDiv) {
-    left := resolve(env, instr.left)
-    right := resolve(env, instr.right)
+// All six comparisons on i32.
+// Prints: true, false, true, true, false, true
+test_comparisons :: proc() {
+    fmt.println("=== comparisons (i32) ===")
+    instrs: [dynamic]Instr
 
-    result: Constant
+    eq := o_tmp("eq", .Bool)                           // 3 == 3
+    append(&instrs, i_cmp_eq(eq, o_i32(3), o_i32(3)))
+    ne := o_tmp("ne", .Bool)                           // 3 != 3
+    append(&instrs, i_cmp_ne(ne, o_i32(3), o_i32(3)))
+    lt := o_tmp("lt", .Bool)                           // 3 < 5
+    append(&instrs, i_cmp_lt(lt, o_i32(3), o_i32(5)))
+    le := o_tmp("le", .Bool)                           // 5 <= 5
+    append(&instrs, i_cmp_le(le, o_i32(5), o_i32(5)))
+    gt := o_tmp("gt", .Bool)                           // 5 > 5
+    append(&instrs, i_cmp_gt(gt, o_i32(5), o_i32(5)))
+    ge := o_tmp("ge", .Bool)                           // 5 >= 5
+    append(&instrs, i_cmp_ge(ge, o_i32(5), o_i32(5)))
 
-    switch (instr.dest.type) {
-        case .U8:	result = left.(u8) / right.(u8)
-        case .U16:	result = left.(u16) / right.(u16)
-        case .U32:	result = left.(u32) / right.(u32)
-        case .U64:	result = left.(u64) / right.(u64)
-        case .I8:	result = left.(i8) / right.(i8)
-        case .I16:	result = left.(i16) / right.(i16)
-        case .I32:	result = left.(i32) / right.(i32)
-        case .I64:	result = left.(i64) / right.(i64)
-        case .F32:	result = left.(f32) / right.(f32)
-        case .F64:	result = left.(f64) / right.(f64)
-        case .Bool: panic("Result of a div instruction cannot be a bool")
-    }
-
-    env[instr.dest.name] = result
+    append(&instrs, i_print(eq))
+    append(&instrs, i_print(ne))
+    append(&instrs, i_print(lt))
+    append(&instrs, i_print(le))
+    append(&instrs, i_print(gt))
+    append(&instrs, i_print(ge))
+    run(instrs)
 }
 
-eval_and :: proc(env: ^Env, instr: InstrAnd) {
-    left  := resolve(env, instr.left)
-    right := resolve(env, instr.right)
-    result: Constant
-    switch instr.dest.type {
-        case .U8:   result = left.(u8)  & right.(u8)
-        case .U16:  result = left.(u16) & right.(u16)
-        case .U32:  result = left.(u32) & right.(u32)
-        case .U64:  result = left.(u64) & right.(u64)
-        case .I8:   result = left.(i8)  & right.(i8)
-        case .I16:  result = left.(i16) & right.(i16)
-        case .I32:  result = left.(i32) & right.(i32)
-        case .I64:  result = left.(i64) & right.(i64)
-        case .F32, .F64, .Bool: panic("Result of an and instruction cannot be a f32, f64 or bool")
-    }
-    env[instr.dest.name] = result
+// A tiny "program": is (3,4,5) a Pythagorean triple? 3*3 + 4*4 == 5*5.
+// Prints: true
+test_pythagoras :: proc() {
+    fmt.println("=== pythagoras (3,4,5) ===")
+    instrs: [dynamic]Instr
+
+    aa := o_tmp("aa", .I32)                            // 9
+    append(&instrs, i_mul(aa, o_i32(3), o_i32(3)))
+    bb := o_tmp("bb", .I32)                            // 16
+    append(&instrs, i_mul(bb, o_i32(4), o_i32(4)))
+    cc := o_tmp("cc", .I32)                            // 25
+    append(&instrs, i_mul(cc, o_i32(5), o_i32(5)))
+    sum := o_tmp("sum", .I32)                          // 25
+    append(&instrs, i_add(sum, aa, bb))
+    is_triple := o_tmp("is_triple", .Bool)             // true
+    append(&instrs, i_cmp_eq(is_triple, sum, cc))
+
+    append(&instrs, i_print(is_triple))
+    run(instrs)
 }
 
-eval_or :: proc(env: ^Env, instr: InstrOr) {
-    left  := resolve(env, instr.left)
-    right := resolve(env, instr.right)
-    result: Constant
-    switch instr.dest.type {
-        case .U8:   result = left.(u8)  | right.(u8)
-        case .U16:  result = left.(u16) | right.(u16)
-        case .U32:  result = left.(u32) | right.(u32)
-        case .U64:  result = left.(u64) | right.(u64)
-        case .I8:   result = left.(i8)  | right.(i8)
-        case .I16:  result = left.(i16) | right.(i16)
-        case .I32:  result = left.(i32) | right.(i32)
-        case .I64:  result = left.(i64) | right.(i64)
-        case .F32, .F64, .Bool: panic("Result of an or instruction cannot be a f32, f64 or bool")
-    }
-    env[instr.dest.name] = result
-}
+// Wraparound and full-width behaviour.
+// Prints: 255 (u8: 200 + 55), 4294967295 (u32: ~0), 9223372036854775807 (i64 max)
+test_wide_types :: proc() {
+    fmt.println("=== wide types ===")
+    instrs: [dynamic]Instr
 
-eval_xor :: proc(env: ^Env, instr: InstrXor) {
-    left  := resolve(env, instr.left)
-    right := resolve(env, instr.right)
-    result: Constant
-    switch instr.dest.type {
-        case .U8:   result = left.(u8)  ~ right.(u8)
-        case .U16:  result = left.(u16) ~ right.(u16)
-        case .U32:  result = left.(u32) ~ right.(u32)
-        case .U64:  result = left.(u64) ~ right.(u64)
-        case .I8:   result = left.(i8)  ~ right.(i8)
-        case .I16:  result = left.(i16) ~ right.(i16)
-        case .I32:  result = left.(i32) ~ right.(i32)
-        case .I64:  result = left.(i64) ~ right.(i64)
-        case .F32, .F64, .Bool: panic("Result of an xor instruction cannot be a f32, f64 or bool")
-    }
-    env[instr.dest.name] = result
-}
+    // u8 saturating-looking add that actually just fits: 200 + 55 = 255
+    a := o_tmp("a", .U8)
+    append(&instrs, i_add(a, o_u8(200), o_u8(55)))
 
-eval_shl :: proc(env: ^Env, instr: InstrShl) {
-    left  := resolve(env, instr.left)
-    right := resolve(env, instr.right)
-    result: Constant
-    switch instr.dest.type {
-        case .U8:   result = left.(u8)  << right.(u8)
-        case .U16:  result = left.(u16) << right.(u16)
-        case .U32:  result = left.(u32) << right.(u32)
-        case .U64:  result = left.(u64) << right.(u64)
-        case .I8:   result = left.(i8)  << u8(right.(i8))
-        case .I16:  result = left.(i16) << u16(right.(i16))
-        case .I32:  result = left.(i32) << u32(right.(i32))
-        case .I64:  result = left.(i64) << u64(right.(i64))
-        case .F32, .F64, .Bool: panic("Result of an shl instruction cannot be a f32, f64 or bool")
-    }
-    env[instr.dest.name] = result
-}
+    // u32: ~0 = 0xFFFFFFFF = 4294967295
+    b := o_tmp("b", .U32)
+    append(&instrs, i_not(b, o_u32(0)))
 
-eval_shr :: proc(env: ^Env, instr: InstrShr) {
-    left  := resolve(env, instr.left)
-    right := resolve(env, instr.right)
-    result: Constant
-    switch instr.dest.type {
-        case .U8:   result = left.(u8)  >> right.(u8)
-        case .U16:  result = left.(u16) >> right.(u16)
-        case .U32:  result = left.(u32) >> right.(u32)
-        case .U64:  result = left.(u64) >> right.(u64)
-        case .I8:   result = left.(i8)  >> u8(right.(i8))
-        case .I16:  result = left.(i16) >> u16(right.(i16))
-        case .I32:  result = left.(i32) >> u32(right.(i32))
-        case .I64:  result = left.(i64) >> u64(right.(i64))
-        case .F32, .F64, .Bool: panic("Result of an shr instruction cannot be a f32, f64 or bool")
-    }
-    env[instr.dest.name] = result
-}
+    // i64 max via shifts: (1 << 62) + ((1 << 62) - 1)
+    hi := o_tmp("hi", .I64)                            // 1 << 62
+    append(&instrs, i_shl(hi, o_i64(1), o_i64(62)))
+    hi_m1 := o_tmp("hi_m1", .I64)                      // (1<<62) - 1
+    append(&instrs, i_sub(hi_m1, hi, o_i64(1)))
+    imax := o_tmp("imax", .I64)                        // i64.max
+    append(&instrs, i_add(imax, hi, hi_m1))
 
-eval_cmp_eq :: proc(env: ^Env, instr: InstrCmpEq) {
-    assert(instr.dest.type == .Bool, "Destination if cmp_eq must be a bool")
-
-    left := resolve(env, instr.left)
-    right := resolve(env, instr.right)
-
-    result: Constant
-
-    switch it in (left) {
-        case u8:   result = left.(u8) == right.(u8)
-        case u16:  result = left.(u16) == right.(u16)
-        case u32:  result = left.(u32) == right.(u32)
-        case u64:  result = left.(u64) == right.(u64)
-        case i8:   result = left.(i8) == right.(i8)
-        case i16:  result = left.(i16) == right.(i16)
-        case i32:  result = left.(i32) == right.(i32)
-        case i64:  result = left.(i64) == right.(i64)
-        case f32:  result = left.(f32) == right.(f32)
-        case f64:  result = left.(f64) == right.(f64)
-        case bool: result = left.(bool) == right.(bool)
-    }
-
-    env[instr.dest.name] = result
-}
-
-eval_cmp_ne :: proc(env: ^Env, instr: InstrCmpNe) {
-    assert(instr.dest.type == .Bool, "Destination if cmp_ne must be a bool")
-
-    left := resolve(env, instr.left)
-    right := resolve(env, instr.right)
-
-    result: Constant
-
-    switch it in (left) {
-        case u8:   result = left.(u8) != right.(u8)
-        case u16:  result = left.(u16) != right.(u16)
-        case u32:  result = left.(u32) != right.(u32)
-        case u64:  result = left.(u64) != right.(u64)
-        case i8:   result = left.(i8) != right.(i8)
-        case i16:  result = left.(i16) != right.(i16)
-        case i32:  result = left.(i32) != right.(i32)
-        case i64:  result = left.(i64) != right.(i64)
-        case f32:  result = left.(f32) != right.(f32)
-        case f64:  result = left.(f64) != right.(f64)
-        case bool: result = left.(bool) != right.(bool)
-    }
-
-    env[instr.dest.name] = result
-}
-
-eval_cmp_lt :: proc(env: ^Env, instr: InstrCmpLt) {
-    assert(instr.dest.type == .Bool, "Destination if cmp_lt must be a bool")
-
-    left := resolve(env, instr.left)
-    right := resolve(env, instr.right)
-
-    result: Constant
-
-    switch it in (left) {
-        case u8:   result = left.(u8) < right.(u8)
-        case u16:  result = left.(u16) < right.(u16)
-        case u32:  result = left.(u32) < right.(u32)
-        case u64:  result = left.(u64) < right.(u64)
-        case i8:   result = left.(i8) < right.(i8)
-        case i16:  result = left.(i16) < right.(i16)
-        case i32:  result = left.(i32) < right.(i32)
-        case i64:  result = left.(i64) < right.(i64)
-        case f32:  result = left.(f32) < right.(f32)
-        case f64:  result = left.(f64) < right.(f64)
-        case bool: panic("Operands of a cmp_lt instruction cannot be a bool")
-    }
-
-    env[instr.dest.name] = result
-}
-
-eval_cmp_le :: proc(env: ^Env, instr: InstrCmpLe) {
-    assert(instr.dest.type == .Bool, "Destination if cmp_le must be a bool")
-
-    left := resolve(env, instr.left)
-    right := resolve(env, instr.right)
-
-    result: Constant
-
-    switch it in (left) {
-        case u8:   result = left.(u8) <= right.(u8)
-        case u16:  result = left.(u16) <= right.(u16)
-        case u32:  result = left.(u32) <= right.(u32)
-        case u64:  result = left.(u64) <= right.(u64)
-        case i8:   result = left.(i8) <= right.(i8)
-        case i16:  result = left.(i16) <= right.(i16)
-        case i32:  result = left.(i32) <= right.(i32)
-        case i64:  result = left.(i64) <= right.(i64)
-        case f32:  result = left.(f32) <= right.(f32)
-        case f64:  result = left.(f64) <= right.(f64)
-        case bool: panic("Operands of a cmp_le instruction cannot be a bool")
-    }
-
-    env[instr.dest.name] = result
-}
-
-eval_cmp_gt :: proc(env: ^Env, instr: InstrCmpGt) {
-    assert(instr.dest.type == .Bool, "Destination if cmp_gt must be a bool")
-
-    left := resolve(env, instr.left)
-    right := resolve(env, instr.right)
-
-    result: Constant
-
-    switch it in (left) {
-        case u8:   result = left.(u8) > right.(u8)
-        case u16:  result = left.(u16) > right.(u16)
-        case u32:  result = left.(u32) > right.(u32)
-        case u64:  result = left.(u64) > right.(u64)
-        case i8:   result = left.(i8) > right.(i8)
-        case i16:  result = left.(i16) > right.(i16)
-        case i32:  result = left.(i32) > right.(i32)
-        case i64:  result = left.(i64) > right.(i64)
-        case f32:  result = left.(f32) > right.(f32)
-        case f64:  result = left.(f64) > right.(f64)
-        case bool: panic("Operands of a cmp_gt instruction cannot be a bool")
-    }
-
-    env[instr.dest.name] = result
-}
-
-eval_cmp_ge :: proc(env: ^Env, instr: InstrCmpGe) {
-    assert(instr.dest.type == .Bool, "Destination if cmp_ge must be a bool")
-
-    left := resolve(env, instr.left)
-    right := resolve(env, instr.right)
-
-    result: Constant
-
-    switch it in (left) {
-        case u8:   result = left.(u8) >= right.(u8)
-        case u16:  result = left.(u16) >= right.(u16)
-        case u32:  result = left.(u32) >= right.(u32)
-        case u64:  result = left.(u64) >= right.(u64)
-        case i8:   result = left.(i8) >= right.(i8)
-        case i16:  result = left.(i16) >= right.(i16)
-        case i32:  result = left.(i32) >= right.(i32)
-        case i64:  result = left.(i64) >= right.(i64)
-        case f32:  result = left.(f32) >= right.(f32)
-        case f64:  result = left.(f64) >= right.(f64)
-        case bool: panic("Operands of a cmp_ge instruction cannot be a bool")
-    }
-
-    env[instr.dest.name] = result
-}
-
-eval_print :: proc(env: ^Env, instr: InstrPrint) {
-    fmt.println(resolve(env, instr.source))
+    append(&instrs, i_print(a))
+    append(&instrs, i_print(b))
+    append(&instrs, i_print(imax))
+    run(instrs)
 }
