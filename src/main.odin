@@ -1,0 +1,188 @@
+package main
+
+import "core:fmt"
+
+Type :: enum {
+	U8, U16, U32, U64,
+	I8, I16, I32, I64,
+	F32, F64,
+}
+
+Temp :: struct {
+	name: string,
+	type: Type,
+}
+
+Constant :: union {
+    u8, u16, u32, u64,
+    i8, i16, i32, i64,
+    f32, f64,
+}
+
+Operand :: union {
+    Temp,
+    Constant,
+}
+
+Instr :: union {
+	InstrAdd,
+	InstrSub,
+	InstrPrint,
+}
+
+InstrAdd :: struct {
+	dest: Temp,
+	left: Operand,
+	right: Operand,
+}
+
+InstrSub :: struct {
+	dest: Temp,
+	left: Operand,
+	right: Operand,
+}
+
+InstrPrint :: struct {
+	source: Operand,
+}
+
+o_tmp :: proc(name: string, type: Type) -> Temp {
+	return { name = name, type = type}
+}
+
+o_u8 :: proc(num: u8) -> Constant {
+	return num
+}
+
+o_u16 :: proc(num: u16) -> Constant {
+	return num
+}
+
+o_u32 :: proc(num: u32) -> Constant {
+	return num
+}
+
+o_u64 :: proc(num: u64) -> Constant {
+	return num
+}
+
+o_i8 :: proc(num: i8) -> Constant {
+	return num
+}
+
+o_i16 :: proc(num: i16) -> Constant {
+	return num
+}
+
+o_i32 :: proc(num: i32) -> Constant {
+	return num
+}
+
+o_i64 :: proc(num: i64) -> Constant {
+	return num
+}
+
+o_f32 :: proc(num: f32) -> Constant {
+	return num
+}
+
+o_f64 :: proc(num: f64) -> Constant {
+	return num
+}
+
+i_add :: proc(dest: Temp, left: Operand, right: Operand) -> InstrAdd {
+	return { dest = dest, left = left, right = right }
+}
+
+i_sub :: proc(dest: Temp, left: Operand, right: Operand) -> InstrSub {
+	return { dest = dest, left = left, right = right }
+}
+
+i_print :: proc(source: Operand) -> InstrPrint {
+	return { source = source }
+}
+
+Env :: map[string]Constant
+
+main :: proc() {
+	instrs: [dynamic]Instr
+
+	t1 := o_tmp("t1", .U64)
+	append(&instrs, i_add(t1, o_u64(34), o_u64(35)))
+	t2 := o_tmp("t2", .U64)
+	append(&instrs, i_add(t2, t1, o_u64(10)))
+	t3 := o_tmp("t3", .U64)
+	append(&instrs, i_sub(t3, t2, o_u64(10)))
+	append(&instrs, i_print(t3))
+
+	env: Env
+
+	for instr in instrs {
+		eval(&env, instr)
+	}
+}
+
+resolve :: proc(env: ^Env, op: Operand) -> Constant {
+    switch it in op {
+	    case Temp:     return env[it.name]
+	    case Constant: return it
+    }
+
+    fmt.panicf("Failed to resolve %v", op)
+}
+
+eval :: proc(env: ^Env, instr: Instr) {
+	switch it in instr {
+		case InstrAdd: eval_add(env, it)
+		case InstrSub: eval_sub(env, it)
+		case InstrPrint: eval_print(env, it)
+	}
+}
+
+eval_add :: proc(env: ^Env, instr: InstrAdd) {
+	left := resolve(env, instr.left);
+	right := resolve(env, instr.right);
+
+	result: Constant
+
+	switch (instr.dest.type) {
+		case .U8:	result = left.(u8) + right.(u8)
+		case .U16:	result = left.(u16) + right.(u16)
+		case .U32:	result = left.(u32) + right.(u32)
+		case .U64:	result = left.(u64) + right.(u64)
+		case .I8:	result = left.(i8) + right.(i8)
+		case .I16:	result = left.(i16) + right.(i16)
+		case .I32:	result = left.(i32) + right.(i32)
+		case .I64:	result = left.(i64) + right.(i64)
+		case .F32:	result = left.(f32) + right.(f32)
+		case .F64:	result = left.(f64) + right.(f64)
+	}
+
+	env[instr.dest.name] = result
+}
+
+eval_sub :: proc(env: ^Env, instr: InstrSub) {
+	left := resolve(env, instr.left);
+	right := resolve(env, instr.right);
+
+	result: Constant
+
+	switch (instr.dest.type) {
+		case .U8:	result = left.(u8) - right.(u8)
+		case .U16:	result = left.(u16) - right.(u16)
+		case .U32:	result = left.(u32) - right.(u32)
+		case .U64:	result = left.(u64) - right.(u64)
+		case .I8:	result = left.(i8) - right.(i8)
+		case .I16:	result = left.(i16) - right.(i16)
+		case .I32:	result = left.(i32) - right.(i32)
+		case .I64:	result = left.(i64) - right.(i64)
+		case .F32:	result = left.(f32) - right.(f32)
+		case .F64:	result = left.(f64) - right.(f64)
+	}
+
+	env[instr.dest.name] = result
+}
+
+eval_print :: proc(env: ^Env, instr: InstrPrint) {
+    fmt.println(resolve(env, instr.source))
+}
