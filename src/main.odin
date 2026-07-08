@@ -31,26 +31,40 @@ Instr :: union {
     InstrSub,
     InstrMul,
     InstrDiv,
-    InstrPrint,
+
+    InstrAnd,
+    InstrOr,
+    InstrXor,
+    InstrShl,
+    InstrShr,
+
     InstrCmpEq,
     InstrCmpNe,
     InstrCmpLt,
     InstrCmpLe,
     InstrCmpGt,
     InstrCmpGe,
+
+    InstrPrint,
 }
 
-InstrAdd   :: struct { dest: Temp, left: Operand, right: Operand }
-InstrSub   :: struct { dest: Temp, left: Operand, right: Operand }
-InstrMul   :: struct { dest: Temp, left: Operand, right: Operand }
-InstrDiv   :: struct { dest: Temp, left: Operand, right: Operand }
+InstrAdd :: struct { dest: Temp, left: Operand, right: Operand }
+InstrSub :: struct { dest: Temp, left: Operand, right: Operand }
+InstrMul :: struct { dest: Temp, left: Operand, right: Operand }
+InstrDiv :: struct { dest: Temp, left: Operand, right: Operand }
 
-InstrCmpEq   :: struct { dest: Temp, left: Operand, right: Operand }
-InstrCmpNe   :: struct { dest: Temp, left: Operand, right: Operand }
-InstrCmpLt   :: struct { dest: Temp, left: Operand, right: Operand }
-InstrCmpLe   :: struct { dest: Temp, left: Operand, right: Operand }
-InstrCmpGt   :: struct { dest: Temp, left: Operand, right: Operand }
-InstrCmpGe   :: struct { dest: Temp, left: Operand, right: Operand }
+InstrAnd :: struct { dest: Temp, left, right: Operand }
+InstrOr  :: struct { dest: Temp, left, right: Operand }
+InstrXor :: struct { dest: Temp, left, right: Operand }
+InstrShl :: struct { dest: Temp, left, right: Operand }
+InstrShr :: struct { dest: Temp, left, right: Operand }
+
+InstrCmpEq :: struct { dest: Temp, left: Operand, right: Operand }
+InstrCmpNe :: struct { dest: Temp, left: Operand, right: Operand }
+InstrCmpLt :: struct { dest: Temp, left: Operand, right: Operand }
+InstrCmpLe :: struct { dest: Temp, left: Operand, right: Operand }
+InstrCmpGt :: struct { dest: Temp, left: Operand, right: Operand }
+InstrCmpGe :: struct { dest: Temp, left: Operand, right: Operand }
 
 InstrPrint :: struct { source: Operand }
 
@@ -118,6 +132,26 @@ i_div :: proc(dest: Temp, left: Operand, right: Operand) -> InstrDiv {
     return { dest = dest, left = left, right = right }
 }
 
+i_and :: proc(dest: Temp, left, right: Operand) -> InstrAnd {
+	return { dest = dest, left = left, right = right }
+}
+
+i_or :: proc(dest: Temp, left, right: Operand) -> InstrOr  {
+	return { dest = dest, left = left, right = right }
+}
+
+i_xor :: proc(dest: Temp, left, right: Operand) -> InstrXor {
+	return { dest = dest, left = left, right = right }
+}
+
+i_shl :: proc(dest: Temp, left, right: Operand) -> InstrShl {
+	return { dest = dest, left = left, right = right }
+}
+
+i_shr :: proc(dest: Temp, left, right: Operand) -> InstrShr {
+	return { dest = dest, left = left, right = right }
+}
+
 i_cmp_eq :: proc(dest: Temp, left: Operand, right: Operand) -> InstrCmpEq {
     return { dest = dest, left = left, right = right }
 }
@@ -181,7 +215,12 @@ eval :: proc(env: ^Env, instr: Instr) {
         case InstrSub: eval_sub(env, it)
         case InstrMul: eval_mul(env, it)
         case InstrDiv: eval_div(env, it)
-        case InstrPrint: eval_print(env, it)
+
+        case InstrAnd:   eval_and(env, it)
+        case InstrOr:    eval_or (env, it)
+        case InstrXor:   eval_xor(env, it)
+        case InstrShl:   eval_shl(env, it)
+        case InstrShr:   eval_shr(env, it)
 
         case InstrCmpEq: eval_cmp_eq(env, it)
         case InstrCmpNe: eval_cmp_ne(env, it)
@@ -189,6 +228,8 @@ eval :: proc(env: ^Env, instr: Instr) {
         case InstrCmpLe: eval_cmp_le(env, it)
         case InstrCmpGt: eval_cmp_gt(env, it)
         case InstrCmpGe: eval_cmp_ge(env, it)
+
+        case InstrPrint: eval_print(env, it)
     }
 }
 
@@ -281,6 +322,96 @@ eval_div :: proc(env: ^Env, instr: InstrDiv) {
         case .Bool: panic("Result of a div instruction cannot be a bool")
     }
 
+    env[instr.dest.name] = result
+}
+
+eval_and :: proc(env: ^Env, instr: InstrAnd) {
+    left  := resolve(env, instr.left)
+    right := resolve(env, instr.right)
+    result: Constant
+    switch instr.dest.type {
+        case .U8:   result = left.(u8)  & right.(u8)
+        case .U16:  result = left.(u16) & right.(u16)
+        case .U32:  result = left.(u32) & right.(u32)
+        case .U64:  result = left.(u64) & right.(u64)
+        case .I8:   result = left.(i8)  & right.(i8)
+        case .I16:  result = left.(i16) & right.(i16)
+        case .I32:  result = left.(i32) & right.(i32)
+        case .I64:  result = left.(i64) & right.(i64)
+        case .F32, .F64, .Bool: panic("Result of an and instruction cannot be a f32, f64 or bool")
+    }
+    env[instr.dest.name] = result
+}
+
+eval_or :: proc(env: ^Env, instr: InstrOr) {
+    left  := resolve(env, instr.left)
+    right := resolve(env, instr.right)
+    result: Constant
+    switch instr.dest.type {
+        case .U8:   result = left.(u8)  | right.(u8)
+        case .U16:  result = left.(u16) | right.(u16)
+        case .U32:  result = left.(u32) | right.(u32)
+        case .U64:  result = left.(u64) | right.(u64)
+        case .I8:   result = left.(i8)  | right.(i8)
+        case .I16:  result = left.(i16) | right.(i16)
+        case .I32:  result = left.(i32) | right.(i32)
+        case .I64:  result = left.(i64) | right.(i64)
+        case .F32, .F64, .Bool: panic("Result of an or instruction cannot be a f32, f64 or bool")
+    }
+    env[instr.dest.name] = result
+}
+
+eval_xor :: proc(env: ^Env, instr: InstrXor) {
+    left  := resolve(env, instr.left)
+    right := resolve(env, instr.right)
+    result: Constant
+    switch instr.dest.type {
+        case .U8:   result = left.(u8)  ~ right.(u8)
+        case .U16:  result = left.(u16) ~ right.(u16)
+        case .U32:  result = left.(u32) ~ right.(u32)
+        case .U64:  result = left.(u64) ~ right.(u64)
+        case .I8:   result = left.(i8)  ~ right.(i8)
+        case .I16:  result = left.(i16) ~ right.(i16)
+        case .I32:  result = left.(i32) ~ right.(i32)
+        case .I64:  result = left.(i64) ~ right.(i64)
+        case .F32, .F64, .Bool: panic("Result of an xor instruction cannot be a f32, f64 or bool")
+    }
+    env[instr.dest.name] = result
+}
+
+eval_shl :: proc(env: ^Env, instr: InstrShl) {
+    left  := resolve(env, instr.left)
+    right := resolve(env, instr.right)
+    result: Constant
+    switch instr.dest.type {
+        case .U8:   result = left.(u8)  << right.(u8)
+        case .U16:  result = left.(u16) << right.(u16)
+        case .U32:  result = left.(u32) << right.(u32)
+        case .U64:  result = left.(u64) << right.(u64)
+        case .I8:   result = left.(i8)  << u8(right.(i8))
+        case .I16:  result = left.(i16) << u16(right.(i16))
+        case .I32:  result = left.(i32) << u32(right.(i32))
+        case .I64:  result = left.(i64) << u64(right.(i64))
+        case .F32, .F64, .Bool: panic("Result of an shl instruction cannot be a f32, f64 or bool")
+    }
+    env[instr.dest.name] = result
+}
+
+eval_shr :: proc(env: ^Env, instr: InstrShr) {
+    left  := resolve(env, instr.left)
+    right := resolve(env, instr.right)
+    result: Constant
+    switch instr.dest.type {
+        case .U8:   result = left.(u8)  >> right.(u8)
+        case .U16:  result = left.(u16) >> right.(u16)
+        case .U32:  result = left.(u32) >> right.(u32)
+        case .U64:  result = left.(u64) >> right.(u64)
+        case .I8:   result = left.(i8)  >> u8(right.(i8))
+        case .I16:  result = left.(i16) >> u16(right.(i16))
+        case .I32:  result = left.(i32) >> u32(right.(i32))
+        case .I64:  result = left.(i64) >> u64(right.(i64))
+        case .F32, .F64, .Bool: panic("Result of an shr instruction cannot be a f32, f64 or bool")
+    }
     env[instr.dest.name] = result
 }
 
