@@ -2,18 +2,57 @@ package main
 
 import "core:fmt"
 
-Env :: map[string]Constant
+FuncEnv :: struct {
+	temps: map[string]Constant,
+}
 
-resolve :: proc(env: ^Env, op: Operand) -> Constant {
+resolve :: proc(env: ^FuncEnv, op: Operand) -> Constant {
     switch it in op {
-        case Temp:     return env[it.name]
+        case Temp:     return env.temps[it.name]
         case Constant: return it
     }
 
     fmt.panicf("Failed to resolve %v", op)
 }
 
-eval :: proc(env: ^Env, instr: Instr) {
+eval_prog :: proc(program: ^Program) {
+	if "main" not_in program.funcs {
+        fmt.panicf("Missing main func")
+    }
+
+	eval_func(&program.funcs["main"])
+}
+
+eval_func :: proc(func: ^Func) {
+    env: FuncEnv
+
+    if "start" not_in func.blocks {
+        fmt.panicf("Missing start block")
+    }
+
+    current_block := &func.blocks["start"]
+
+    loop: for true {
+	    eval_block(&env, current_block)
+
+	    switch it in current_block.terminator {
+	        case InstrJmp:
+	       		current_block = &func.blocks[it.dest]
+			case InstrRet:
+				break loop
+	        case:
+	        	panic("illegal terminator")
+	    }
+    }
+}
+
+eval_block :: proc(env: ^FuncEnv, block: ^Block) {
+    for instr in block.instructions {
+        eval_instr(env, instr)
+    }
+}
+
+eval_instr :: proc(env: ^FuncEnv, instr: Instr) {
     switch it in instr {
         case InstrAdd: eval_add(env, it)
         case InstrSub: eval_sub(env, it)
@@ -38,10 +77,11 @@ eval :: proc(env: ^Env, instr: Instr) {
         case InstrCmpGe: eval_cmp_ge(env, it)
 
         case InstrPrint: eval_print(env, it)
+        case: 			 fmt.panicf("illegal instruction %v", instr)
     }
 }
 
-eval_add :: proc(env: ^Env, instr: InstrAdd) {
+eval_add :: proc(env: ^FuncEnv, instr: InstrAdd) {
     left := resolve(env, instr.left)
     right := resolve(env, instr.right)
 
@@ -61,10 +101,10 @@ eval_add :: proc(env: ^Env, instr: InstrAdd) {
         case .Bool: panic("Result of an add instruction cannot be a bool")
     }
 
-    env[instr.dest.name] = result
+    env.temps[instr.dest.name] = result
 }
 
-eval_sub :: proc(env: ^Env, instr: InstrSub) {
+eval_sub :: proc(env: ^FuncEnv, instr: InstrSub) {
     left := resolve(env, instr.left)
     right := resolve(env, instr.right)
 
@@ -84,10 +124,10 @@ eval_sub :: proc(env: ^Env, instr: InstrSub) {
         case .Bool: panic("Result of a sub instruction cannot be a bool")
     }
 
-    env[instr.dest.name] = result
+    env.temps[instr.dest.name] = result
 }
 
-eval_mul :: proc(env: ^Env, instr: InstrMul) {
+eval_mul :: proc(env: ^FuncEnv, instr: InstrMul) {
     left := resolve(env, instr.left)
     right := resolve(env, instr.right)
 
@@ -107,10 +147,10 @@ eval_mul :: proc(env: ^Env, instr: InstrMul) {
         case .Bool: panic("Result of a mul instruction cannot be a bool")
     }
 
-    env[instr.dest.name] = result
+    env.temps[instr.dest.name] = result
 }
 
-eval_div :: proc(env: ^Env, instr: InstrDiv) {
+eval_div :: proc(env: ^FuncEnv, instr: InstrDiv) {
     left := resolve(env, instr.left)
     right := resolve(env, instr.right)
 
@@ -130,10 +170,10 @@ eval_div :: proc(env: ^Env, instr: InstrDiv) {
         case .Bool: panic("Result of a div instruction cannot be a bool")
     }
 
-    env[instr.dest.name] = result
+    env.temps[instr.dest.name] = result
 }
 
-eval_mod :: proc(env: ^Env, instr: InstrMod) {
+eval_mod :: proc(env: ^FuncEnv, instr: InstrMod) {
     left  := resolve(env, instr.left)
     right := resolve(env, instr.right)
 
@@ -151,10 +191,10 @@ eval_mod :: proc(env: ^Env, instr: InstrMod) {
         case .F32, .F64, .Bool: panic("Result of a mod instruction cannot be a f32, f64 or bool")
     }
 
-    env[instr.dest.name] = result
+    env.temps[instr.dest.name] = result
 }
 
-eval_neg :: proc(env: ^Env, instr: InstrNeg) {
+eval_neg :: proc(env: ^FuncEnv, instr: InstrNeg) {
     src := resolve(env, instr.source)
 
     result: Constant
@@ -173,10 +213,10 @@ eval_neg :: proc(env: ^Env, instr: InstrNeg) {
         case .Bool: panic("Result of a neg instruction cannot be a bool")
     }
 
-    env[instr.dest.name] = result
+    env.temps[instr.dest.name] = result
 }
 
-eval_not :: proc(env: ^Env, instr: InstrNot) {
+eval_not :: proc(env: ^FuncEnv, instr: InstrNot) {
     src := resolve(env, instr.source)
 
     result: Constant
@@ -193,10 +233,10 @@ eval_not :: proc(env: ^Env, instr: InstrNot) {
         case .F32, .F64, .Bool: panic("Result of a not instruction cannot be a f32, f64 or bool")
     }
 
-    env[instr.dest.name] = result
+    env.temps[instr.dest.name] = result
 }
 
-eval_and :: proc(env: ^Env, instr: InstrAnd) {
+eval_and :: proc(env: ^FuncEnv, instr: InstrAnd) {
     left  := resolve(env, instr.left)
     right := resolve(env, instr.right)
 
@@ -214,10 +254,10 @@ eval_and :: proc(env: ^Env, instr: InstrAnd) {
         case .F32, .F64, .Bool: panic("Result of an and instruction cannot be a f32, f64 or bool")
     }
 
-    env[instr.dest.name] = result
+    env.temps[instr.dest.name] = result
 }
 
-eval_or :: proc(env: ^Env, instr: InstrOr) {
+eval_or :: proc(env: ^FuncEnv, instr: InstrOr) {
     left  := resolve(env, instr.left)
     right := resolve(env, instr.right)
 
@@ -235,10 +275,10 @@ eval_or :: proc(env: ^Env, instr: InstrOr) {
         case .F32, .F64, .Bool: panic("Result of an or instruction cannot be a f32, f64 or bool")
     }
 
-    env[instr.dest.name] = result
+    env.temps[instr.dest.name] = result
 }
 
-eval_xor :: proc(env: ^Env, instr: InstrXor) {
+eval_xor :: proc(env: ^FuncEnv, instr: InstrXor) {
     left  := resolve(env, instr.left)
     right := resolve(env, instr.right)
 
@@ -256,10 +296,10 @@ eval_xor :: proc(env: ^Env, instr: InstrXor) {
         case .F32, .F64, .Bool: panic("Result of a xor instruction cannot be a f32, f64 or bool")
     }
 
-    env[instr.dest.name] = result
+    env.temps[instr.dest.name] = result
 }
 
-eval_shl :: proc(env: ^Env, instr: InstrShl) {
+eval_shl :: proc(env: ^FuncEnv, instr: InstrShl) {
     left  := resolve(env, instr.left)
     right := resolve(env, instr.right)
 
@@ -277,10 +317,10 @@ eval_shl :: proc(env: ^Env, instr: InstrShl) {
         case .F32, .F64, .Bool: panic("Result of a shl instruction cannot be a f32, f64 or bool")
     }
 
-    env[instr.dest.name] = result
+    env.temps[instr.dest.name] = result
 }
 
-eval_shr :: proc(env: ^Env, instr: InstrShr) {
+eval_shr :: proc(env: ^FuncEnv, instr: InstrShr) {
     left  := resolve(env, instr.left)
     right := resolve(env, instr.right)
 
@@ -298,10 +338,10 @@ eval_shr :: proc(env: ^Env, instr: InstrShr) {
         case .F32, .F64, .Bool: panic("Result of a shr instruction cannot be a f32, f64 or bool")
     }
 
-    env[instr.dest.name] = result
+    env.temps[instr.dest.name] = result
 }
 
-eval_cmp_eq :: proc(env: ^Env, instr: InstrCmpEq) {
+eval_cmp_eq :: proc(env: ^FuncEnv, instr: InstrCmpEq) {
     assert(instr.dest.type == .Bool, "Destination of a cmp_eq instruction must be a bool")
 
     left := resolve(env, instr.left)
@@ -323,10 +363,10 @@ eval_cmp_eq :: proc(env: ^Env, instr: InstrCmpEq) {
         case bool: result = it == right.(bool)
     }
 
-    env[instr.dest.name] = result
+    env.temps[instr.dest.name] = result
 }
 
-eval_cmp_ne :: proc(env: ^Env, instr: InstrCmpNe) {
+eval_cmp_ne :: proc(env: ^FuncEnv, instr: InstrCmpNe) {
     assert(instr.dest.type == .Bool, "Destination of a cmp_ne instruction must be a bool")
 
     left := resolve(env, instr.left)
@@ -348,10 +388,10 @@ eval_cmp_ne :: proc(env: ^Env, instr: InstrCmpNe) {
         case bool: result = it != right.(bool)
     }
 
-    env[instr.dest.name] = result
+    env.temps[instr.dest.name] = result
 }
 
-eval_cmp_lt :: proc(env: ^Env, instr: InstrCmpLt) {
+eval_cmp_lt :: proc(env: ^FuncEnv, instr: InstrCmpLt) {
     assert(instr.dest.type == .Bool, "Destination of a cmp_lt instruction must be a bool")
 
     left := resolve(env, instr.left)
@@ -373,10 +413,10 @@ eval_cmp_lt :: proc(env: ^Env, instr: InstrCmpLt) {
         case bool: panic("Operands of a cmp_lt instruction cannot be a bool")
     }
 
-    env[instr.dest.name] = result
+    env.temps[instr.dest.name] = result
 }
 
-eval_cmp_le :: proc(env: ^Env, instr: InstrCmpLe) {
+eval_cmp_le :: proc(env: ^FuncEnv, instr: InstrCmpLe) {
     assert(instr.dest.type == .Bool, "Destination of a cmp_le instruction must be a bool")
 
     left := resolve(env, instr.left)
@@ -398,10 +438,10 @@ eval_cmp_le :: proc(env: ^Env, instr: InstrCmpLe) {
         case bool: panic("Operands of a cmp_le instruction cannot be a bool")
     }
 
-    env[instr.dest.name] = result
+    env.temps[instr.dest.name] = result
 }
 
-eval_cmp_gt :: proc(env: ^Env, instr: InstrCmpGt) {
+eval_cmp_gt :: proc(env: ^FuncEnv, instr: InstrCmpGt) {
     assert(instr.dest.type == .Bool, "Destination of a cmp_gt instruction must be a bool")
 
     left := resolve(env, instr.left)
@@ -423,10 +463,10 @@ eval_cmp_gt :: proc(env: ^Env, instr: InstrCmpGt) {
         case bool: panic("Operands of a cmp_gt instruction cannot be a bool")
     }
 
-    env[instr.dest.name] = result
+    env.temps[instr.dest.name] = result
 }
 
-eval_cmp_ge :: proc(env: ^Env, instr: InstrCmpGe) {
+eval_cmp_ge :: proc(env: ^FuncEnv, instr: InstrCmpGe) {
     assert(instr.dest.type == .Bool, "Destination of a cmp_ge instruction must be a bool")
 
     left := resolve(env, instr.left)
@@ -448,9 +488,9 @@ eval_cmp_ge :: proc(env: ^Env, instr: InstrCmpGe) {
         case bool: panic("Operands of a cmp_ge instruction cannot be a bool")
     }
 
-    env[instr.dest.name] = result
+    env.temps[instr.dest.name] = result
 }
 
-eval_print :: proc(env: ^Env, instr: InstrPrint) {
+eval_print :: proc(env: ^FuncEnv, instr: InstrPrint) {
     fmt.println(resolve(env, instr.source))
 }

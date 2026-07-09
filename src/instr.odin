@@ -98,6 +98,11 @@ Instr :: union {
     InstrPrint,
 }
 
+TermInstr :: union {
+	InstrJmp,
+	InstrRet,
+}
+
 InstrAdd :: struct { dest: Temp, left: Operand, right: Operand }
 InstrSub :: struct { dest: Temp, left: Operand, right: Operand }
 InstrMul :: struct { dest: Temp, left: Operand, right: Operand }
@@ -119,6 +124,9 @@ InstrCmpLt :: struct { dest: Temp, left: Operand, right: Operand }
 InstrCmpLe :: struct { dest: Temp, left: Operand, right: Operand }
 InstrCmpGt :: struct { dest: Temp, left: Operand, right: Operand }
 InstrCmpGe :: struct { dest: Temp, left: Operand, right: Operand }
+
+InstrJmp :: struct { dest: string }
+InstrRet :: struct {  }
 
 InstrPrint :: struct { source: Operand }
 
@@ -194,6 +202,39 @@ i_cmp_ge :: proc(dest: Temp, left: Operand, right: Operand) -> InstrCmpGe {
     return { dest = dest, left = left, right = right }
 }
 
+i_jmp :: proc(dest: string) -> InstrJmp {
+	return { dest = dest }
+}
+
+i_ret :: proc() -> InstrRet {
+	return { }
+}
+
 i_print :: proc(source: Operand) -> InstrPrint {
     return { source = source }
+}
+
+Block :: struct {
+	instructions: [dynamic]Instr,
+	terminator: TermInstr,
+}
+
+make_block :: proc() -> Block {
+	return {  }
+}
+
+Func :: struct {
+	blocks: map[string]Block,
+}
+
+make_func :: proc() -> Func {
+	return {  }
+}
+
+Program :: struct {
+	funcs: map[string]Func,
+}
+
+make_program :: proc() -> Program {
+	return {  }
 }
