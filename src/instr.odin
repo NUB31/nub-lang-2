@@ -98,12 +98,6 @@ Instr :: union {
     InstrPrint,
 }
 
-TermInstr :: union {
-	TermInstrJmp,
-	TermInstrRet,
-	TermInstrJeq,
-}
-
 InstrAdd :: struct { dest: Temp, left: Operand, right: Operand }
 InstrSub :: struct { dest: Temp, left: Operand, right: Operand }
 InstrMul :: struct { dest: Temp, left: Operand, right: Operand }
@@ -125,6 +119,12 @@ InstrCmpLt :: struct { dest: Temp, left: Operand, right: Operand }
 InstrCmpLe :: struct { dest: Temp, left: Operand, right: Operand }
 InstrCmpGt :: struct { dest: Temp, left: Operand, right: Operand }
 InstrCmpGe :: struct { dest: Temp, left: Operand, right: Operand }
+
+TermInstr :: union {
+	TermInstrJmp,
+	TermInstrRet,
+	TermInstrJeq,
+}
 
 TermInstrJmp :: struct { dest: string }
 TermInstrJeq :: struct { source: Operand, dest_eq: string, dest_ne: string }
