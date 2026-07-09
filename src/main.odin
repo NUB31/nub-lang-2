@@ -3,31 +3,26 @@ package main
 import "core:fmt"
 
 main :: proc() {
-    start: Block
-    start.terminator = i_jmp("second")
+    main_start: Block
+    append(&main_start.instructions, i_call("hello"))
+    main_start.terminator = ti_ret()
 
-    second: Block
-    append(&second.instructions, i_print(o_u64(123)))
-    second.terminator = i_jeq(o_bool(true), "if_true", "if_false")
+    main_func: Func
+    main_func.blocks["start"] = main_start
 
-    if_true: Block
-    append(&if_true.instructions, i_print(o_bool(true)))
-    if_true.terminator = i_ret()
+    hello_start: Block
+    append(&hello_start.instructions, i_print(o_u64(69)))
+    hello_start.terminator = ti_ret()
 
-    if_false: Block
-    append(&if_false.instructions, i_print(o_bool(false)))
-    if_false.terminator = i_ret()
-
-    main: Func
-    main.blocks["start"] = start
-    main.blocks["second"] = second
-    main.blocks["if_true"] = if_true
-    main.blocks["if_false"] = if_false
+    hello_func: Func
+    hello_func.blocks["start"] = hello_start
 
     program: Program
-    program.funcs["main"] = main
+    program.funcs["main"] = main_func
+    program.funcs["hello"] = hello_func
 
-    eval_prog(&program)
+    dump_program(&program)
+    eval_program(&program)
 }
 
 // AI GENERATED TESTS

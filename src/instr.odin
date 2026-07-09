@@ -95,6 +95,8 @@ Instr :: union {
     InstrCmpGt,
     InstrCmpGe,
 
+    InstrCall,
+
     InstrPrint,
 }
 
@@ -120,6 +122,10 @@ InstrCmpLe :: struct { dest: Temp, left: Operand, right: Operand }
 InstrCmpGt :: struct { dest: Temp, left: Operand, right: Operand }
 InstrCmpGe :: struct { dest: Temp, left: Operand, right: Operand }
 
+InstrCall :: struct { func: string }
+
+InstrPrint :: struct { source: Operand }
+
 TermInstr :: union {
 	TermInstrJmp,
 	TermInstrRet,
@@ -129,8 +135,6 @@ TermInstr :: union {
 TermInstrJmp :: struct { dest: string }
 TermInstrJeq :: struct { source: Operand, dest_eq: string, dest_ne: string }
 TermInstrRet :: struct {  }
-
-InstrPrint :: struct { source: Operand }
 
 i_add :: proc(dest: Temp, left: Operand, right: Operand) -> InstrAdd {
     return { dest = dest, left = left, right = right }
@@ -204,20 +208,24 @@ i_cmp_ge :: proc(dest: Temp, left: Operand, right: Operand) -> InstrCmpGe {
     return { dest = dest, left = left, right = right }
 }
 
-i_jmp :: proc(dest: string) -> TermInstrJmp {
-	return { dest = dest }
-}
-
-i_jeq :: proc(source: Operand, dest_eq: string, dest_ne: string) -> TermInstrJeq {
-	return { source = source, dest_eq = dest_eq, dest_ne = dest_ne }
-}
-
-i_ret :: proc() -> TermInstrRet {
-	return { }
+i_call :: proc(func: string) -> InstrCall {
+	return { func = func }
 }
 
 i_print :: proc(source: Operand) -> InstrPrint {
     return { source = source }
+}
+
+ti_jmp :: proc(dest: string) -> TermInstrJmp {
+	return { dest = dest }
+}
+
+ti_jeq :: proc(source: Operand, dest_eq: string, dest_ne: string) -> TermInstrJeq {
+	return { source = source, dest_eq = dest_eq, dest_ne = dest_ne }
+}
+
+ti_ret :: proc() -> TermInstrRet {
+	return { }
 }
 
 Block :: struct {
