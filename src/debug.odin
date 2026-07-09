@@ -19,7 +19,7 @@ dump_func :: proc(name: string, func: ^Func) {
 
 @(private)
 dump_block :: proc(name: string, block: ^Block) {
-    fmt.printfln("    %v:", name)
+    fmt.printfln("  %v:", name)
     for instr in block.instructions {
         dump_instr(instr)
     }
@@ -31,97 +31,97 @@ dump_block :: proc(name: string, block: ^Block) {
 dump_instr :: proc(instr: Instr) {
     switch it in instr {
         case InstrAdd:
-            fmt.printf("        add")
+            fmt.printf("    add")
             dump_operand(it.dest)
             dump_operand(it.left)
             dump_operand(it.right)
         case InstrSub:
-            fmt.printf("        sub")
+            fmt.printf("    sub")
             dump_operand(it.dest)
             dump_operand(it.left)
             dump_operand(it.right)
         case InstrMul:
-            fmt.printf("        mul")
+            fmt.printf("    mul")
             dump_operand(it.dest)
             dump_operand(it.left)
             dump_operand(it.right)
         case InstrDiv:
-            fmt.printf("        div")
+            fmt.printf("    div")
             dump_operand(it.dest)
             dump_operand(it.left)
             dump_operand(it.right)
         case InstrMod:
-            fmt.printf("        mod")
+            fmt.printf("    mod")
             dump_operand(it.dest)
             dump_operand(it.left)
             dump_operand(it.right)
         case InstrNeg:
-            fmt.printf("        neg")
+            fmt.printf("    neg")
             dump_operand(it.dest)
             dump_operand(it.source)
         case InstrNot:
-            fmt.printf("        not")
+            fmt.printf("    not")
             dump_operand(it.dest)
             dump_operand(it.source)
         case InstrAnd:
-            fmt.printf("        and")
+            fmt.printf("    and")
             dump_operand(it.dest)
             dump_operand(it.left)
             dump_operand(it.right)
         case InstrOr:
-            fmt.printf("        or")
+            fmt.printf("    or")
             dump_operand(it.dest)
             dump_operand(it.left)
             dump_operand(it.right)
         case InstrXor:
-            fmt.printf("        xor")
+            fmt.printf("    xor")
             dump_operand(it.dest)
             dump_operand(it.left)
             dump_operand(it.right)
         case InstrShl:
-            fmt.printf("        shl")
+            fmt.printf("    shl")
             dump_operand(it.dest)
             dump_operand(it.left)
             dump_operand(it.right)
         case InstrShr:
-            fmt.printf("        shr")
+            fmt.printf("    shr")
             dump_operand(it.dest)
             dump_operand(it.left)
             dump_operand(it.right)
         case InstrCmpEq:
-            fmt.printf("        cmpeq")
+            fmt.printf("    cmpeq")
             dump_operand(it.dest)
             dump_operand(it.left)
             dump_operand(it.right)
         case InstrCmpNe:
-            fmt.printf("        cmpne")
+            fmt.printf("    cmpne")
             dump_operand(it.dest)
             dump_operand(it.left)
             dump_operand(it.right)
         case InstrCmpLt:
-            fmt.printf("        cmplt")
+            fmt.printf("    cmplt")
             dump_operand(it.dest)
             dump_operand(it.left)
             dump_operand(it.right)
         case InstrCmpLe:
-            fmt.printf("        cmple")
+            fmt.printf("    cmple")
             dump_operand(it.dest)
             dump_operand(it.left)
             dump_operand(it.right)
         case InstrCmpGt:
-            fmt.printf("        cmpgt")
+            fmt.printf("    cmpgt")
             dump_operand(it.dest)
             dump_operand(it.left)
             dump_operand(it.right)
         case InstrCmpGe:
-            fmt.printf("        cmpge")
+            fmt.printf("    cmpge")
             dump_operand(it.dest)
             dump_operand(it.left)
             dump_operand(it.right)
         case InstrCall:
-            fmt.printf("        call %v", it.func)
+            fmt.printf("    call %v", it.func)
         case InstrPrint:
-            fmt.printf("        print")
+            fmt.printf("    print")
             dump_operand(it.source)
     }
 
@@ -132,12 +132,17 @@ dump_instr :: proc(instr: Instr) {
 dump_terminator :: proc(terminator: TermInstr) {
     switch it in terminator {
         case TermInstrJmp:
-            fmt.printfln("        jmp")
+            fmt.printf("    jmp %v", it.dest)
         case TermInstrRet:
-            fmt.printfln("        ret")
+            fmt.printf("    ret")
         case TermInstrJeq:
-            fmt.printfln("        jeq")
+            fmt.printf("    jeq")
+            dump_operand(it.source)
+            fmt.printf(" %v", it.dest_eq)
+            fmt.printf(" %v", it.dest_ne)
     }
+
+    fmt.println()
 }
 
 @(private)
