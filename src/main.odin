@@ -3,14 +3,28 @@ package main
 import "core:fmt"
 
 main :: proc() {
-    start := make_block()
-    append(&start.instructions, i_print(o_u64(123)))
-    start.terminator = i_ret()
+    start: Block
+    start.terminator = i_jmp("second")
 
-    main := make_func()
+    second: Block
+    append(&second.instructions, i_print(o_u64(123)))
+    second.terminator = i_jeq(o_bool(true), "if_true", "if_false")
+
+    if_true: Block
+    append(&if_true.instructions, i_print(o_bool(true)))
+    if_true.terminator = i_ret()
+
+    if_false: Block
+    append(&if_false.instructions, i_print(o_bool(false)))
+    if_false.terminator = i_ret()
+
+    main: Func
     main.blocks["start"] = start
+    main.blocks["second"] = second
+    main.blocks["if_true"] = if_true
+    main.blocks["if_false"] = if_false
 
-    program := make_program()
+    program: Program
     program.funcs["main"] = main
 
     eval_prog(&program)

@@ -101,6 +101,7 @@ Instr :: union {
 TermInstr :: union {
 	InstrJmp,
 	InstrRet,
+	InstrJeq,
 }
 
 InstrAdd :: struct { dest: Temp, left: Operand, right: Operand }
@@ -126,6 +127,7 @@ InstrCmpGt :: struct { dest: Temp, left: Operand, right: Operand }
 InstrCmpGe :: struct { dest: Temp, left: Operand, right: Operand }
 
 InstrJmp :: struct { dest: string }
+InstrJeq :: struct { source: Operand, dest_eq: string, dest_ne: string }
 InstrRet :: struct {  }
 
 InstrPrint :: struct { source: Operand }
@@ -206,6 +208,10 @@ i_jmp :: proc(dest: string) -> InstrJmp {
 	return { dest = dest }
 }
 
+i_jeq :: proc(source: Operand, dest_eq: string, dest_ne: string) -> InstrJeq {
+	return { source = source, dest_eq = dest_eq, dest_ne = dest_ne }
+}
+
 i_ret :: proc() -> InstrRet {
 	return { }
 }
@@ -219,22 +225,10 @@ Block :: struct {
 	terminator: TermInstr,
 }
 
-make_block :: proc() -> Block {
-	return {  }
-}
-
 Func :: struct {
 	blocks: map[string]Block,
 }
 
-make_func :: proc() -> Func {
-	return {  }
-}
-
 Program :: struct {
 	funcs: map[string]Func,
-}
-
-make_program :: proc() -> Program {
-	return {  }
 }

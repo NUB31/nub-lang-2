@@ -3,7 +3,7 @@ package main
 import "core:fmt"
 
 FuncEnv :: struct {
-	temps: map[string]Constant,
+    temps: map[string]Constant,
 }
 
 resolve :: proc(env: ^FuncEnv, op: Operand) -> Constant {
@@ -16,11 +16,11 @@ resolve :: proc(env: ^FuncEnv, op: Operand) -> Constant {
 }
 
 eval_prog :: proc(program: ^Program) {
-	if "main" not_in program.funcs {
+    if "main" not_in program.funcs {
         fmt.panicf("Missing main func")
     }
 
-	eval_func(&program.funcs["main"])
+    eval_func(&program.funcs["main"])
 }
 
 eval_func :: proc(func: ^Func) {
@@ -33,51 +33,60 @@ eval_func :: proc(func: ^Func) {
     current_block := &func.blocks["start"]
 
     loop: for true {
-	    eval_block(&env, current_block)
+        for instr in current_block.instructions {
+            switch it in instr {
+                case InstrAdd: eval_add(&env, it)
+                case InstrSub: eval_sub(&env, it)
+                case InstrMul: eval_mul(&env, it)
+                case InstrDiv: eval_div(&env, it)
+                case InstrMod: eval_mod(&env, it)
 
-	    switch it in current_block.terminator {
-	        case InstrJmp:
-	       		current_block = &func.blocks[it.dest]
-			case InstrRet:
-				break loop
-	        case:
-	        	panic("illegal terminator")
-	    }
-    }
-}
+                case InstrNeg: eval_neg(&env, it)
+                case InstrNot: eval_not(&env, it)
 
-eval_block :: proc(env: ^FuncEnv, block: ^Block) {
-    for instr in block.instructions {
-        eval_instr(env, instr)
-    }
-}
+                case InstrAnd: eval_and(&env, it)
+                case InstrOr:  eval_or (&env, it)
+                case InstrXor: eval_xor(&env, it)
+                case InstrShl: eval_shl(&env, it)
+                case InstrShr: eval_shr(&env, it)
 
-eval_instr :: proc(env: ^FuncEnv, instr: Instr) {
-    switch it in instr {
-        case InstrAdd: eval_add(env, it)
-        case InstrSub: eval_sub(env, it)
-        case InstrMul: eval_mul(env, it)
-        case InstrDiv: eval_div(env, it)
-        case InstrMod: eval_mod(env, it)
+                case InstrCmpEq: eval_cmp_eq(&env, it)
+                case InstrCmpNe: eval_cmp_ne(&env, it)
+                case InstrCmpLt: eval_cmp_lt(&env, it)
+                case InstrCmpLe: eval_cmp_le(&env, it)
+                case InstrCmpGt: eval_cmp_gt(&env, it)
+                case InstrCmpGe: eval_cmp_ge(&env, it)
 
-        case InstrNeg: eval_neg(env, it)
-        case InstrNot: eval_not(env, it)
+                case InstrPrint: eval_print(&env, it)
 
-        case InstrAnd:   eval_and(env, it)
-        case InstrOr:    eval_or (env, it)
-        case InstrXor:   eval_xor(env, it)
-        case InstrShl:   eval_shl(env, it)
-        case InstrShr:   eval_shr(env, it)
+                case:
+                    fmt.panicf("illegal instruction %v", instr)
+            }
+        }
 
-        case InstrCmpEq: eval_cmp_eq(env, it)
-        case InstrCmpNe: eval_cmp_ne(env, it)
-        case InstrCmpLt: eval_cmp_lt(env, it)
-        case InstrCmpLe: eval_cmp_le(env, it)
-        case InstrCmpGt: eval_cmp_gt(env, it)
-        case InstrCmpGe: eval_cmp_ge(env, it)
-
-        case InstrPrint: eval_print(env, it)
-        case: 			 fmt.panicf("illegal instruction %v", instr)
+        switch it in current_block.terminator {
+            case InstrJmp: {
+                current_block = &func.blocks[it.dest]
+            }
+            case InstrJeq: {
+            	source := resolve(&env, it.source)
+             	if val, ok := source.(bool); ok {
+              		if val {
+             			current_block = &func.blocks[it.dest_eq];
+                	} else {
+               			current_block = &func.blocks[it.dest_ne];
+                 	}
+              	} else {
+               		fmt.panicf("Source in jeq instruction must be a boolean")
+               	}
+            }
+            case InstrRet: {
+                break loop
+            }
+            case: {
+                panic("illegal terminator")
+            }
+        }
     }
 }
 
