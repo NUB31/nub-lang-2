@@ -99,9 +99,9 @@ Instr :: union {
 }
 
 TermInstr :: union {
-	InstrJmp,
-	InstrRet,
-	InstrJeq,
+	TermInstrJmp,
+	TermInstrRet,
+	TermInstrJeq,
 }
 
 InstrAdd :: struct { dest: Temp, left: Operand, right: Operand }
@@ -126,9 +126,9 @@ InstrCmpLe :: struct { dest: Temp, left: Operand, right: Operand }
 InstrCmpGt :: struct { dest: Temp, left: Operand, right: Operand }
 InstrCmpGe :: struct { dest: Temp, left: Operand, right: Operand }
 
-InstrJmp :: struct { dest: string }
-InstrJeq :: struct { source: Operand, dest_eq: string, dest_ne: string }
-InstrRet :: struct {  }
+TermInstrJmp :: struct { dest: string }
+TermInstrJeq :: struct { source: Operand, dest_eq: string, dest_ne: string }
+TermInstrRet :: struct {  }
 
 InstrPrint :: struct { source: Operand }
 
@@ -204,15 +204,15 @@ i_cmp_ge :: proc(dest: Temp, left: Operand, right: Operand) -> InstrCmpGe {
     return { dest = dest, left = left, right = right }
 }
 
-i_jmp :: proc(dest: string) -> InstrJmp {
+i_jmp :: proc(dest: string) -> TermInstrJmp {
 	return { dest = dest }
 }
 
-i_jeq :: proc(source: Operand, dest_eq: string, dest_ne: string) -> InstrJeq {
+i_jeq :: proc(source: Operand, dest_eq: string, dest_ne: string) -> TermInstrJeq {
 	return { source = source, dest_eq = dest_eq, dest_ne = dest_ne }
 }
 
-i_ret :: proc() -> InstrRet {
+i_ret :: proc() -> TermInstrRet {
 	return { }
 }
 

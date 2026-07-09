@@ -65,10 +65,10 @@ eval_func :: proc(func: ^Func) {
         }
 
         switch it in current_block.terminator {
-            case InstrJmp: {
+            case TermInstrJmp: {
                 current_block = &func.blocks[it.dest]
             }
-            case InstrJeq: {
+            case TermInstrJeq: {
             	source := resolve(&env, it.source)
              	if val, ok := source.(bool); ok {
               		if val {
@@ -80,7 +80,7 @@ eval_func :: proc(func: ^Func) {
                		fmt.panicf("Source in jeq instruction must be a boolean")
                	}
             }
-            case InstrRet: {
+            case TermInstrRet: {
                 break loop
             }
             case: {
