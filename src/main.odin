@@ -21,9 +21,7 @@ main :: proc() {
 	ir.begin_func(&ctx, "main")
 	gen_func(&ctx, &func)
 
-	program := ir.build_program(&ctx)
-
-	ir.eval_program(&program)
+	ir.eval_program(&ctx.program)
 }
 
 gen_func :: proc(ctx: ^ir.Context, func: ^Func) {

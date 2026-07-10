@@ -94,13 +94,12 @@ Block :: struct {
 }
 
 Func :: struct {
-	blocks: map[string]^Block,
+	blocks: map[string]Block,
 }
 
 Program :: struct {
-	funcs: map[string]^Func,
+	funcs: map[string]Func,
 }
-
 
 const_u8 :: proc(num: u8) -> Constant {
     return num

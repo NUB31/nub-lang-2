@@ -20,7 +20,7 @@ eval_program :: proc(program: ^Program) {
         fmt.panicf("Missing main func")
     }
 
-    eval_func(program, program.funcs["main"])
+    eval_func(program, &program.funcs["main"])
 }
 
 eval_func :: proc(program: ^Program, func: ^Func) {
@@ -72,7 +72,7 @@ eval_func :: proc(program: ^Program, func: ^Func) {
                 case InstrCmpGe:
                 	eval_cmp_ge(&env, it)
                 case InstrCall:
-                    eval_func(program, program.funcs[it.func])
+                    eval_func(program, &program.funcs[it.func])
                 case InstrPrint:
                     fmt.println(resolve(&env, it.source))
                 case:

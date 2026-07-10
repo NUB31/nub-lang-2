@@ -4,7 +4,7 @@ import "core:fmt"
 
 dump_program :: proc(program: ^Program) {
     for name, &func in program.funcs {
-        dump_func(name, func)
+        dump_func(name, &func)
         fmt.println()
     }
 }
@@ -13,7 +13,7 @@ dump_func :: proc(name: string, func: ^Func) {
     fmt.printfln("%v()", name)
 
     for name, &block in func.blocks {
-        dump_block(name, block)
+        dump_block(name, &block)
     }
 }
 

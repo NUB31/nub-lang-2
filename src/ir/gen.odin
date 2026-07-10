@@ -3,45 +3,44 @@ package ir
 import "core:fmt"
 
 Context :: struct {
-	funcs: map[string]^Func,
-
-	current_func: ^Func,
-	current_block: ^Block,
+	program: Program,
+	current_func: string,
+	current_block: string,
 	tmp_index: int
 }
 
-build_program :: proc(ctx: ^Context) -> Program {
-	return { funcs = ctx.funcs }
-}
-
 begin_func :: proc(ctx: ^Context, name: string) {
-	if name in ctx.funcs {
+	if name in ctx.program.funcs {
 		fmt.panicf("func %v is already defined", name)
 	}
 
-	func := new(Func)
-
-	ctx.funcs[name] = func
-	ctx.current_func = func
+	ctx.program.funcs[name] = {}
+	ctx.current_func = name
 	ctx.tmp_index = 0
 
-	start_block := new(Block)
-	func.blocks["start"] = start_block
-	ctx.current_block = start_block
+	begin_block(ctx, "start")
 }
 
 begin_block :: proc(ctx: ^Context, name: string) {
-	if name in ctx.current_func.blocks {
+	if name in ctx.program.funcs[ctx.current_func].blocks {
 		fmt.panicf("block %v is already defined", name)
 	}
 
-	block := new(Block)
-	ctx.current_func.blocks[name] = block
-	ctx.current_block = block
+	func := &ctx.program.funcs[ctx.current_func]
+	func.blocks[name] = {}
+	ctx.current_block = name
 }
 
 append_instr :: proc(ctx: ^Context, instr: Instr) {
-	append(&ctx.current_block.instructions, instr)
+	func := &ctx.program.funcs[ctx.current_func]
+	block := &func.blocks[ctx.current_block]
+	append(&block.instructions, instr)
+}
+
+set_terminator :: proc(ctx: ^Context, terminator: TermInstr) {
+	func := &ctx.program.funcs[ctx.current_func]
+	block := &func.blocks[ctx.current_block]
+	block.terminator = terminator
 }
 
 get_operand_type :: proc(operand: Operand) -> Type {
@@ -181,15 +180,15 @@ cmp_ge :: proc(ctx: ^Context, left: Operand, right: Operand) -> Temp {
 }
 
 jmp :: proc(ctx: ^Context, dest: string) {
-	ctx.current_block.terminator = TermInstrJmp { dest = dest }
+	set_terminator(ctx, TermInstrJmp { dest = dest })
 }
 
 jeq :: proc(ctx: ^Context, source: Operand, dest_eq: string, dest_ne: string) {
-	ctx.current_block.terminator = TermInstrJeq { source = source, dest_eq = dest_eq, dest_ne = dest_ne }
+	set_terminator(ctx, TermInstrJeq { source = source, dest_eq = dest_eq, dest_ne = dest_ne })
 }
 
 ret :: proc(ctx: ^Context) {
-	ctx.current_block.terminator = TermInstrRet {}
+	set_terminator(ctx, TermInstrRet {})
 }
 
 call :: proc(ctx: ^Context, func: string) {
