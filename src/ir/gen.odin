@@ -40,6 +40,11 @@ append_instr :: proc(ctx: ^Context, instr: Instr) {
 set_terminator :: proc(ctx: ^Context, terminator: TermInstr) {
 	func := &ctx.program.funcs[ctx.current_func]
 	block := &func.blocks[ctx.current_block]
+
+	if block.terminator != nil {
+		fmt.panicf("set_terminator: block %v already has a terminator", ctx.current_block)
+	}
+
 	block.terminator = terminator
 }
 

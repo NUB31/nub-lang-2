@@ -21,6 +21,7 @@ main :: proc() {
 	ir.begin_func(&ctx, "main")
 	gen_func(&ctx, &func)
 
+	ir.dump_program(&ctx.program)
 	ir.eval_program(&ctx.program)
 }
 
