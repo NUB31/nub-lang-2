@@ -9,14 +9,6 @@ import "parser"
 CODE ::
 `
 func main() {
-    if true {
-        return
-    }
-
-    if false {
-        return
-    }
-
     return
 }
 `
@@ -52,6 +44,11 @@ gen_program :: proc(ctx: ^ir.Context, program: ^parser.Program) {
 gen_func :: proc(ctx: ^ir.Context, func: ^parser.Func) {
     ir.begin_func(ctx, func.name)
     gen_stmt(ctx, func.body)
+
+    // implicit return
+    if !ir.is_current_block_terminated(ctx) {
+        ir.ret(ctx)
+    }
 }
 
 gen_stmt :: proc(ctx: ^ir.Context, stmt: ^parser.Stmt) {

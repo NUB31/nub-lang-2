@@ -26,7 +26,7 @@ eval_program :: proc(program: ^Program) {
 eval_func :: proc(program: ^Program, func: ^Func) {
     env: FuncEnv
 
-    if 0 not_in func.blocks {
+    if len(func.blocks) == 0 {
         fmt.panicf("Missing start block")
     }
 

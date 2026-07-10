@@ -84,8 +84,8 @@ TermInstr :: union {
     TermInstrJeq,
 }
 
-TermInstrJmp :: struct { dest: BlockHandle }
-TermInstrJeq :: struct { source: Operand, dest_eq: BlockHandle, dest_ne: BlockHandle }
+TermInstrJmp :: struct { dest: BlockIndex }
+TermInstrJeq :: struct { source: Operand, dest_eq: BlockIndex, dest_ne: BlockIndex }
 TermInstrRet :: struct {  }
 
 Block :: struct {
@@ -94,7 +94,7 @@ Block :: struct {
 }
 
 Func :: struct {
-    blocks: map[BlockHandle]Block,
+    blocks: [dynamic]Block,
 }
 
 Program :: struct {

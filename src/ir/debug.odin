@@ -12,14 +12,14 @@ dump_program :: proc(program: ^Program) {
 dump_func :: proc(name: string, func: ^Func) {
     fmt.printfln("%v()", name)
 
-    for handle, &block in func.blocks {
-        dump_block(handle, &block)
+    for &block, block_index in func.blocks {
+        dump_block(auto_cast block_index, &block)
     }
 }
 
 @(private)
-dump_block :: proc(handle: BlockHandle, block: ^Block) {
-    fmt.printfln("  b%v:", handle)
+dump_block :: proc(block_index: BlockIndex, block: ^Block) {
+    fmt.printfln("  b%v:", block_index)
     for instr in block.instructions {
         dump_instr(instr)
     }
