@@ -13,6 +13,10 @@ func main() {
         return
     }
 
+    if false {
+        return
+    }
+
     return
 }
 `
@@ -71,13 +75,19 @@ gen_block :: proc(ctx: ^ir.Context, stmt: ^parser.Block) {
 
 gen_if :: proc(ctx: ^ir.Context, stmt: ^parser.If) {
     condition := gen_expr(ctx, stmt.condition)
-    ir.jeq(ctx, condition, "if_true", "if_false")
-    ir.begin_block(ctx, "if_true")
+
+    if_true := ir.add_block(ctx)
+    if_false := ir.add_block(ctx)
+
+    ir.jeq(ctx, condition, if_true, if_false)
+
+    ir.set_active_block(ctx, if_true)
     gen_stmt(ctx, stmt.then)
     if !ir.is_current_block_terminated(ctx) {
-        ir.jmp(ctx, "if_false")
+        ir.jmp(ctx, if_false)
     }
-    ir.begin_block(ctx, "if_false")
+
+    ir.set_active_block(ctx, if_false)
 }
 
 gen_print :: proc(ctx: ^ir.Context, stmt: ^parser.Print) {

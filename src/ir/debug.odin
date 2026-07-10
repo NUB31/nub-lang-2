@@ -12,14 +12,14 @@ dump_program :: proc(program: ^Program) {
 dump_func :: proc(name: string, func: ^Func) {
     fmt.printfln("%v()", name)
 
-    for name, &block in func.blocks {
-        dump_block(name, &block)
+    for handle, &block in func.blocks {
+        dump_block(handle, &block)
     }
 }
 
 @(private)
-dump_block :: proc(name: string, block: ^Block) {
-    fmt.printfln("  %v:", name)
+dump_block :: proc(handle: BlockHandle, block: ^Block) {
+    fmt.printfln("  b%v:", handle)
     for instr in block.instructions {
         dump_instr(instr)
     }
@@ -166,14 +166,14 @@ dump_instr :: proc(instr: Instr) {
 dump_terminator :: proc(terminator: TermInstr) {
     switch it in terminator {
         case TermInstrJmp:
-            fmt.printf("    jmp %v", it.dest)
+            fmt.printf("    jmp b%v", it.dest)
         case TermInstrRet:
             fmt.printf("    ret")
         case TermInstrJeq:
             fmt.printf("    jeq ")
             dump_operand(it.source)
-            fmt.printf(" %v", it.dest_eq)
-            fmt.printf(" %v", it.dest_ne)
+            fmt.printf(" b%v", it.dest_eq)
+            fmt.printf(" b%v", it.dest_ne)
     }
 
     fmt.println()

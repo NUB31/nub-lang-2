@@ -26,11 +26,11 @@ eval_program :: proc(program: ^Program) {
 eval_func :: proc(program: ^Program, func: ^Func) {
     env: FuncEnv
 
-    if "start" not_in func.blocks {
+    if 0 not_in func.blocks {
         fmt.panicf("Missing start block")
     }
 
-    current_block := func.blocks["start"]
+    current_block := func.blocks[0]
 
     loop: for true {
         for instr in current_block.instructions {

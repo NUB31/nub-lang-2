@@ -2,10 +2,12 @@ package ir
 
 import "core:fmt"
 
+BlockHandle :: distinct int
+
 Context :: struct {
     program: Program,
     current_func: string,
-    current_block: string,
+    current_block_id: BlockHandle,
     tmp_index: int
 }
 
@@ -18,31 +20,33 @@ begin_func :: proc(ctx: ^Context, name: string) {
     ctx.current_func = name
     ctx.tmp_index = 0
 
-    begin_block(ctx, "start")
+    start_block := add_block(ctx)
+    set_active_block(ctx, start_block)
 }
 
-begin_block :: proc(ctx: ^Context, name: string) {
-    if name in ctx.program.funcs[ctx.current_func].blocks {
-        fmt.panicf("block %v is already defined", name)
-    }
-
+add_block :: proc(ctx: ^Context) -> BlockHandle {
     func := &ctx.program.funcs[ctx.current_func]
-    func.blocks[name] = {}
-    ctx.current_block = name
+    handle: BlockHandle = auto_cast len(func.blocks)
+    func.blocks[handle] = {}
+    return handle
+}
+
+set_active_block :: proc(ctx: ^Context, block_id: BlockHandle) {
+    ctx.current_block_id = block_id
 }
 
 append_instr :: proc(ctx: ^Context, instr: Instr) {
     func := &ctx.program.funcs[ctx.current_func]
-    block := &func.blocks[ctx.current_block]
+    block := &func.blocks[ctx.current_block_id]
     append(&block.instructions, instr)
 }
 
 set_terminator :: proc(ctx: ^Context, terminator: TermInstr) {
     func := &ctx.program.funcs[ctx.current_func]
-    block := &func.blocks[ctx.current_block]
+    block := &func.blocks[ctx.current_block_id]
 
     if block.terminator != nil {
-        fmt.panicf("set_terminator: block %v already has a terminator", ctx.current_block)
+        fmt.panicf("set_terminator: block %v already has a terminator", ctx.current_block_id)
     }
 
     block.terminator = terminator
@@ -73,7 +77,7 @@ get_operand_type :: proc(operand: Operand) -> Type {
 
 is_current_block_terminated :: proc(ctx: ^Context) -> bool {
     func := &ctx.program.funcs[ctx.current_func]
-    block := &func.blocks[ctx.current_block]
+    block := &func.blocks[ctx.current_block_id]
     return block.terminator != nil
 }
 
@@ -190,11 +194,11 @@ cmp_ge :: proc(ctx: ^Context, left: Operand, right: Operand) -> Temp {
     return dest
 }
 
-jmp :: proc(ctx: ^Context, dest: string) {
+jmp :: proc(ctx: ^Context, dest: BlockHandle) {
     set_terminator(ctx, TermInstrJmp { dest = dest })
 }
 
-jeq :: proc(ctx: ^Context, source: Operand, dest_eq: string, dest_ne: string) {
+jeq :: proc(ctx: ^Context, source: Operand, dest_eq: BlockHandle, dest_ne: BlockHandle) {
     set_terminator(ctx, TermInstrJeq { source = source, dest_eq = dest_eq, dest_ne = dest_ne })
 }
 
