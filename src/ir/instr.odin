@@ -79,9 +79,9 @@ InstrCall :: struct { func: string }
 InstrPrint :: struct { source: Operand }
 
 TermInstr :: union {
-	TermInstrJmp,
-	TermInstrRet,
-	TermInstrJeq,
+    TermInstrJmp,
+    TermInstrRet,
+    TermInstrJeq,
 }
 
 TermInstrJmp :: struct { dest: string }
@@ -89,16 +89,16 @@ TermInstrJeq :: struct { source: Operand, dest_eq: string, dest_ne: string }
 TermInstrRet :: struct {  }
 
 Block :: struct {
-	instructions: [dynamic]Instr,
-	terminator: TermInstr,
+    instructions: [dynamic]Instr,
+    terminator: TermInstr,
 }
 
 Func :: struct {
-	blocks: map[string]Block,
+    blocks: map[string]Block,
 }
 
 Program :: struct {
-	funcs: map[string]Func,
+    funcs: map[string]Func,
 }
 
 const_u8 :: proc(num: u8) -> Constant {

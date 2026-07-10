@@ -36,41 +36,41 @@ eval_func :: proc(program: ^Program, func: ^Func) {
         for instr in current_block.instructions {
             switch it in instr {
                 case InstrAdd:
-                	eval_add(&env, it)
+                    eval_add(&env, it)
                 case InstrSub:
-                	eval_sub(&env, it)
+                    eval_sub(&env, it)
                 case InstrMul:
-                	eval_mul(&env, it)
+                    eval_mul(&env, it)
                 case InstrDiv:
-                	eval_div(&env, it)
+                    eval_div(&env, it)
                 case InstrMod:
-               		eval_mod(&env, it)
+                    eval_mod(&env, it)
                 case InstrNeg:
-                	eval_neg(&env, it)
+                    eval_neg(&env, it)
                 case InstrNot:
-                	eval_not(&env, it)
+                    eval_not(&env, it)
                 case InstrAnd:
-                	eval_and(&env, it)
+                    eval_and(&env, it)
                 case InstrOr:
-                	eval_or (&env, it)
+                    eval_or (&env, it)
                 case InstrXor:
-                	eval_xor(&env, it)
+                    eval_xor(&env, it)
                 case InstrShl:
-                	eval_shl(&env, it)
+                    eval_shl(&env, it)
                 case InstrShr:
-                	eval_shr(&env, it)
+                    eval_shr(&env, it)
                 case InstrCmpEq:
-                	eval_cmp_eq(&env, it)
+                    eval_cmp_eq(&env, it)
                 case InstrCmpNe:
-                	eval_cmp_ne(&env, it)
+                    eval_cmp_ne(&env, it)
                 case InstrCmpLt:
-                	eval_cmp_lt(&env, it)
+                    eval_cmp_lt(&env, it)
                 case InstrCmpLe:
-                	eval_cmp_le(&env, it)
+                    eval_cmp_le(&env, it)
                 case InstrCmpGt:
-                	eval_cmp_gt(&env, it)
+                    eval_cmp_gt(&env, it)
                 case InstrCmpGe:
-                	eval_cmp_ge(&env, it)
+                    eval_cmp_ge(&env, it)
                 case InstrCall:
                     eval_func(program, &program.funcs[it.func])
                 case InstrPrint:
