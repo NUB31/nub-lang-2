@@ -4,13 +4,19 @@ package main
 
 import "core:fmt"
 import "ir"
+import "parser"
 
 main :: proc() {
-	a: Expr = NumberLit { value = 35 }
-	b: Expr = NumberLit { value = 34 }
-	value: Expr = BinaryOp { left = &a, op = .Add, right = &b }
-	body: Stmt = Block { statements = { Print { value = &value }, Return {} } }
-	program := Program { funcs = { Func { body = &body, name = "main" } } }
+	v: parser.Expr = parser.BoolLit { value = false }
+
+	t: parser.Expr = parser.NumberLit { value = 1 }
+	if_true: parser.Stmt = parser.Print { value = &t }
+
+	i : parser.Stmt = parser.If { condition = &v, then = &if_true }
+
+	body: parser.Stmt = parser.Block { statements = { i, parser.Return {} } }
+
+	program := parser.Program { funcs = { parser.Func { body = &body, name = "main" } } }
 
 	ctx: ir.Context
 	gen_program(&ctx, &program)
@@ -18,58 +24,65 @@ main :: proc() {
 	ir.eval_program(&ctx.program)
 }
 
-gen_program :: proc(ctx: ^ir.Context, program: ^Program) {
+gen_program :: proc(ctx: ^ir.Context, program: ^parser.Program) {
 	for &func in program.funcs {
 		gen_func(ctx, &func)
 	}
 }
 
-gen_func :: proc(ctx: ^ir.Context, func: ^Func) {
+gen_func :: proc(ctx: ^ir.Context, func: ^parser.Func) {
 	ir.begin_func(ctx, func.name)
 	gen_stmt(ctx, func.body)
 }
 
-gen_stmt :: proc(ctx: ^ir.Context, stmt: ^Stmt) {
+gen_stmt :: proc(ctx: ^ir.Context, stmt: ^parser.Stmt) {
 	switch &it in stmt {
-		case Block:
+		case parser.Block:
 			gen_block(ctx, &it)
-		case If:
+		case parser.If:
 			gen_if(ctx, &it)
-		case Print:
+		case parser.Print:
 			gen_print(ctx, &it)
-		case Return:
+		case parser.Return:
 			ir.ret(ctx)
 	}
 }
 
-gen_block :: proc(ctx: ^ir.Context, stmt: ^Block) {
+gen_block :: proc(ctx: ^ir.Context, stmt: ^parser.Block) {
 	for &it in stmt.statements {
 		gen_stmt(ctx, &it)
 	}
 }
 
-gen_if :: proc(ctx: ^ir.Context, stmt: ^If) {
-	panic("gen_if: not implemented")
+gen_if :: proc(ctx: ^ir.Context, stmt: ^parser.If) {
+	condition := gen_expr(ctx, stmt.condition)
+	ir.jeq(ctx, condition, "if_true", "if_false")
+	ir.begin_block(ctx, "if_true")
+	gen_stmt(ctx, stmt.then)
+	ir.jmp(ctx, "if_false")
+	ir.begin_block(ctx, "if_false")
 }
 
-gen_print :: proc(ctx: ^ir.Context, stmt: ^Print) {
+gen_print :: proc(ctx: ^ir.Context, stmt: ^parser.Print) {
 	ir.print(ctx, gen_expr(ctx, stmt.value))
 }
 
-gen_expr :: proc(ctx: ^ir.Context, expr: ^Expr) -> ir.Operand {
+gen_expr :: proc(ctx: ^ir.Context, expr: ^parser.Expr) -> ir.Operand {
 	switch &it in expr {
-		case NumberLit:
+		case parser.BoolLit:
+			return ir.const_bool(it.value)
+		case parser.NumberLit:
 			return ir.const_u64(it.value)
-		case BinaryOp:
+		case parser.BinaryOp:
 			return gen_binary_op(ctx, &it)
-		case UnaryOp:
+		case parser.UnaryOp:
 			return gen_unary_op(ctx, &it)
 	}
 
 	panic("gen_expr: invalid expression")
 }
 
-gen_binary_op :: proc(ctx: ^ir.Context, expr: ^BinaryOp) -> ir.Operand {
+gen_binary_op :: proc(ctx: ^ir.Context, expr: ^parser.BinaryOp) -> ir.Operand {
 	left := gen_expr(ctx, expr.left)
 	right := gen_expr(ctx, expr.right)
 
@@ -95,7 +108,7 @@ gen_binary_op :: proc(ctx: ^ir.Context, expr: ^BinaryOp) -> ir.Operand {
 	fmt.panicf("gen_binary_op: invalid binary op %v", expr.op)
 }
 
-gen_unary_op :: proc(ctx: ^ir.Context, expr: ^UnaryOp) -> ir.Operand {
+gen_unary_op :: proc(ctx: ^ir.Context, expr: ^parser.UnaryOp) -> ir.Operand {
 	operand := gen_expr(ctx, expr.operand)
 
 	switch expr.op {
