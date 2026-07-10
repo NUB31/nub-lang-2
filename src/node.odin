@@ -49,7 +49,7 @@ UnaryOp :: struct {
 }
 
 Block :: struct {
-	statements: [dynamic]^Stmt
+	statements: [dynamic]Stmt
 }
 
 If :: struct {
@@ -72,5 +72,10 @@ Stmt :: union {
 }
 
 Func :: struct {
+	name: string,
 	body: ^Stmt,
+}
+
+Program :: struct {
+	funcs: [dynamic]Func,
 }

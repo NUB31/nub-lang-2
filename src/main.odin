@@ -9,23 +9,23 @@ main :: proc() {
 	a: Expr = NumberLit { value = 35 }
 	b: Expr = NumberLit { value = 34 }
 	value: Expr = BinaryOp { left = &a, op = .Add, right = &b }
-
-	print: Stmt = Print { value = &value }
-	ret: Stmt = Return {}
-
-	body: Stmt = Block { statements = { &print, &ret } }
-
-	func := Func { body = &body }
+	body: Stmt = Block { statements = { Print { value = &value }, Return {} } }
+	program := Program { funcs = { Func { body = &body, name = "main" } } }
 
 	ctx: ir.Context
-	ir.begin_func(&ctx, "main")
-	gen_func(&ctx, &func)
-
+	gen_program(&ctx, &program)
 	ir.dump_program(&ctx.program)
 	ir.eval_program(&ctx.program)
 }
 
+gen_program :: proc(ctx: ^ir.Context, program: ^Program) {
+	for &func in program.funcs {
+		gen_func(ctx, &func)
+	}
+}
+
 gen_func :: proc(ctx: ^ir.Context, func: ^Func) {
+	ir.begin_func(ctx, func.name)
 	gen_stmt(ctx, func.body)
 }
 
@@ -43,8 +43,8 @@ gen_stmt :: proc(ctx: ^ir.Context, stmt: ^Stmt) {
 }
 
 gen_block :: proc(ctx: ^ir.Context, stmt: ^Block) {
-	for it in stmt.statements {
-		gen_stmt(ctx, it)
+	for &it in stmt.statements {
+		gen_stmt(ctx, &it)
 	}
 }
 
