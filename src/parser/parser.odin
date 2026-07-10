@@ -1,6 +1,7 @@
 package parser
 
 import "core:fmt"
+
 ParseError :: struct {
     message: string,
     file_start_index: int,
@@ -10,11 +11,11 @@ ParseError :: struct {
 ParseContext :: struct {
     cursor: int,
     tokens: [dynamic]Token,
-    errors: [dynamic]ParseError,
+    diagnostics: [dynamic]ParseError,
 }
 
-parse_program :: proc(ctx: ^ParseContext) -> (program: Program, ok: bool) {
-    funcs: [dynamic]Func
+parse_program :: proc(ctx: ^ParseContext) -> (program: ^Program, ok: bool) {
+    funcs: [dynamic]^Func
 
     for ctx.cursor < len(ctx.tokens) {
         func, ok := parse_func(ctx)
@@ -22,33 +23,90 @@ parse_program :: proc(ctx: ^ParseContext) -> (program: Program, ok: bool) {
         append(&funcs, func)
     }
 
-    return { funcs = funcs }, true
+    return make_program(funcs), true
 }
 
-parse_func :: proc(ctx: ^ParseContext) -> (func: Func, ok: bool) {
+parse_func :: proc(ctx: ^ParseContext) -> (func: ^Func, ok: bool) {
     expect_symbol(ctx, .Func) or_return
     name := expect_ident(ctx) or_return
     expect_symbol(ctx, .OpenParen) or_return
     expect_symbol(ctx, .CloseParen) or_return
     body := parse_stmt(ctx) or_return
 
-    return Func { name = cast(string)name, body = body }, true
+    return make_func(cast(string)name, body), true
 }
 
 parse_stmt :: proc(ctx: ^ParseContext) -> (stmt: ^Stmt, ok: bool) {
+    statements: [dynamic]^Stmt
+
     if peek_symbol(ctx, .OpenCurly) {
         consume_token(ctx)
         for has_token(ctx) && !peek_symbol(ctx, .CloseCurly) {
-
+            child_stmt := parse_stmt(ctx) or_return
+            append(&statements, child_stmt)
         }
         expect_symbol(ctx, .CloseCurly)
+
+        return make_block(statements), true
     }
 
-    panic("parse_stmt: not implemented")
+    if peek_symbol(ctx, .If) {
+        consume_token(ctx)
+        condition := parse_expr(ctx) or_return
+        then := parse_stmt(ctx) or_return
+        return make_if(condition, then), true
+    }
+
+    if peek_symbol(ctx, .Return) {
+        consume_token(ctx)
+        return make_return(), true
+    }
+
+    parse_error_here(ctx, "Expected '{' or 'if'")
+    return {}, false
 }
 
 parse_expr :: proc(ctx: ^ParseContext) -> (expr: ^Expr, ok: bool) {
-    panic("parse_expr: not implemented")
+    left := parse_expr_leaf(ctx) or_return
+
+    if symbol, ok := peek_symbol(ctx); !ok {
+        if op, ok := symbol_to_binop_op(symbol); ok {
+            consume_token(ctx)
+            right := parse_expr(ctx) or_return
+            return make_binary_op(left, op, right), true
+        }
+    }
+
+    return left, true
+}
+
+parse_expr_leaf :: proc(ctx: ^ParseContext) -> (expr: ^Expr, ok: bool) {
+    token := expect_token(ctx) or_return
+    switch it in token.value {
+        case TokenStringLit:
+            panic("parse_expr_leaf: string literals not implemented")
+        case TokenNumberLit:
+            return make_number_lit(auto_cast it), true
+        case TokenBoolLit:
+            return make_bool_lit(auto_cast it), true
+        case TokenIdent:
+            panic("parse_expr_leaf: identifiers not implemented")
+        case TokenSymbol:
+            panic("parse_expr_leaf: symbols not implemented")
+    }
+
+    panic("parse_expr_leaf: not implemented")
+}
+
+symbol_to_binop_op :: proc(symbol: TokenSymbol) -> (kind: BinaryOpKind, ok: bool) {
+    #partial switch symbol {
+        case .Plus: return .Add, true
+        case .Minus: return .Sub, true
+        case .Star: return .Mul, true
+        case .FSlash: return .Div, true
+    }
+
+    return nil, false
 }
 
 has_token :: proc(ctx: ^ParseContext) -> bool {
@@ -62,6 +120,22 @@ peek_token :: proc(ctx: ^ParseContext) -> (token: Token, ok: bool) {
 
     token = ctx.tokens[ctx.cursor]
     ok = true
+    return
+}
+
+expect_token :: proc(ctx: ^ParseContext) -> (token: Token, ok: bool) {
+    if ctx.cursor >= len(ctx.tokens) {
+        return {}, false
+    }
+
+    token = ctx.tokens[ctx.cursor]
+    ok = true
+    if ok {
+        consume_token(ctx)
+    } else {
+        parse_error_here(ctx, "Unexpected end of file")
+    }
+
     return
 }
 
@@ -237,7 +311,7 @@ parse_error_here :: proc(ctx: ^ParseContext, message: string) {
         file_end_index = token.file_index + token_len(token)
     }
 
-    append(&ctx.errors, ParseError {
+    append(&ctx.diagnostics, ParseError {
         file_start_index = file_start_index,
         file_end_index = file_end_index,
         message = message,

@@ -71,6 +71,12 @@ get_operand_type :: proc(operand: Operand) -> Type {
     fmt.panicf("get_operand_type: unable to get operand type %v", operand)
 }
 
+is_current_block_terminated :: proc(ctx: ^Context) -> bool {
+    func := &ctx.program.funcs[ctx.current_func]
+    block := &func.blocks[ctx.current_block]
+    return block.terminator != nil
+}
+
 next_temp :: proc(ctx: ^Context, type: Type) -> Temp {
     ctx.tmp_index += 1
     return Temp { num = ctx.tmp_index, type = type }

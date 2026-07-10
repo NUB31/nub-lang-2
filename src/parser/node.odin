@@ -22,39 +22,43 @@ NumberLit :: struct {
     value: u64,
 }
 
+BinaryOpKind :: enum {
+    Add,
+    Sub,
+    Mul,
+    Div,
+    Mod,
+    And,
+    Or,
+    Xor,
+    Shl,
+    Shr,
+    CmpEq,
+    CmpNe,
+    CmpLt,
+    CmpLe,
+    CmpGt,
+    CmpGe,
+}
+
 BinaryOp :: struct {
     left: ^Expr,
-    op: enum {
-        Add,
-        Sub,
-        Mul,
-        Div,
-        Mod,
-        And,
-        Or,
-        Xor,
-        Shl,
-        Shr,
-        CmpEq,
-        CmpNe,
-        CmpLt,
-        CmpLe,
-        CmpGt,
-        CmpGe,
-    },
+    op: BinaryOpKind,
     right: ^Expr,
+}
+
+UnaryOpKind :: enum {
+    Neg,
+    Not,
 }
 
 UnaryOp :: struct {
     operand: ^Expr,
-    op: enum {
-        Neg,
-        Not,
-    }
+    op: UnaryOpKind,
 }
 
 Block :: struct {
-    statements: [dynamic]Stmt
+    statements: [dynamic]^Stmt
 }
 
 If :: struct {
@@ -82,5 +86,66 @@ Func :: struct {
 }
 
 Program :: struct {
-    funcs: [dynamic]Func,
+    funcs: [dynamic]^Func,
+}
+
+make_program :: proc(funcs: [dynamic]^Func) -> ^Program {
+    program := new(Program)
+    program.funcs = funcs
+    return program
+}
+
+make_func :: proc(name: string, body: ^Stmt) -> ^Func {
+    func := new(Func)
+    func.name = name
+    func.body = body
+    return func
+}
+
+make_block :: proc(statements: [dynamic]^Stmt) -> ^Stmt {
+    stmt := new(Stmt)
+    stmt^ = Block { statements }
+    return stmt
+}
+
+make_if :: proc(condition: ^Expr, then: ^Stmt) -> ^Stmt {
+    stmt := new(Stmt)
+    stmt^ = If { condition, then }
+    return stmt
+}
+
+make_print :: proc(value: ^Expr) -> ^Stmt {
+    stmt := new(Stmt)
+    stmt^ = Print { value }
+    return stmt
+}
+
+make_return :: proc() -> ^Stmt {
+    stmt := new(Stmt)
+    stmt^ = Return {}
+    return stmt
+}
+
+make_bool_lit :: proc(value: bool) -> ^Expr {
+    expr := new(Expr)
+    expr^ = BoolLit { value }
+    return expr
+}
+
+make_number_lit :: proc(value: u64) -> ^Expr {
+    expr := new(Expr)
+    expr^ = NumberLit { value }
+    return expr
+}
+
+make_binary_op :: proc(left: ^Expr, op: BinaryOpKind, right: ^Expr) -> ^Expr {
+    expr := new(Expr)
+    expr^ = BinaryOp { left, op, right }
+    return expr
+}
+
+make_unary_op :: proc(operand: ^Expr, op: UnaryOpKind) -> ^Expr {
+    expr := new(Expr)
+    expr^ = UnaryOp { operand, op }
+    return expr
 }

@@ -6,7 +6,16 @@ import "core:fmt"
 import "ir"
 import "parser"
 
-CODE :: "func main() {}"
+CODE ::
+`
+func main() {
+    if true {
+        return
+    }
+
+    return
+}
+`
 
 main :: proc() {
     tokens := parser.lex(CODE)
@@ -15,21 +24,24 @@ main :: proc() {
         tokens = tokens,
     }
 
-    parser.parse_program(&parse_context)
-
-    for error in parse_context.errors {
-        fmt.println(error)
+    program, ok := parser.parse_program(&parse_context)
+    for diagnostic in parse_context.diagnostics {
+        fmt.println(diagnostic)
     }
 
-    // ctx: ir.Context
-    // gen_program(&ctx, &program)
-    // ir.dump_program(&ctx.program)
-    // ir.eval_program(&ctx.program)
+    if !ok do return
+
+    parser.dump_program(program)
+
+    ctx: ir.Context
+    gen_program(&ctx, program)
+    ir.dump_program(&ctx.program)
+    ir.eval_program(&ctx.program)
 }
 
 gen_program :: proc(ctx: ^ir.Context, program: ^parser.Program) {
-    for &func in program.funcs {
-        gen_func(ctx, &func)
+    for func in program.funcs {
+        gen_func(ctx, func)
     }
 }
 
@@ -52,8 +64,8 @@ gen_stmt :: proc(ctx: ^ir.Context, stmt: ^parser.Stmt) {
 }
 
 gen_block :: proc(ctx: ^ir.Context, stmt: ^parser.Block) {
-    for &it in stmt.statements {
-        gen_stmt(ctx, &it)
+    for it in stmt.statements {
+        gen_stmt(ctx, it)
     }
 }
 
@@ -62,7 +74,9 @@ gen_if :: proc(ctx: ^ir.Context, stmt: ^parser.If) {
     ir.jeq(ctx, condition, "if_true", "if_false")
     ir.begin_block(ctx, "if_true")
     gen_stmt(ctx, stmt.then)
-    ir.jmp(ctx, "if_false")
+    if !ir.is_current_block_terminated(ctx) {
+        ir.jmp(ctx, "if_false")
+    }
     ir.begin_block(ctx, "if_false")
 }
 
