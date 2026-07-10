@@ -7,22 +7,21 @@ import "ir"
 import "parser"
 
 CODE ::
-`
-func main() {
-    return
-}
-`
+`func main() {
+    returnf
+}`
 
 main :: proc() {
+    files: map[string]string
+    files["main.nub"] = CODE
+
     tokens := parser.lex(CODE)
 
-    parse_context := parser.ParseContext {
-        tokens = tokens,
-    }
+    parse_context := parser.make_parse_context("main.nub", tokens)
 
     program, ok := parser.parse_program(&parse_context)
     for diagnostic in parse_context.diagnostics {
-        fmt.println(diagnostic)
+        print_diagnostic(diagnostic, files)
     }
 
     if !ok do return
@@ -141,4 +140,93 @@ gen_unary_op :: proc(ctx: ^ir.Context, expr: ^parser.UnaryOp) -> ir.Operand {
     }
 
     fmt.panicf("gen_unary_op: invalid unary op %v", expr.op)
+}
+
+COLOR_ERROR     :: "\e[0;31m"
+COLOR_WARNING   :: "\e[0;33m"
+COLOR_INFO      :: "\e[0;34m"
+COLOR_WHIE_BOLD :: "\e[1;37m"
+COLOR_WHITE_DIM :: "\e[0;37m"
+COLOR_RESET     :: "\e[0m"
+
+print_diagnostic :: proc(diagnostic: parser.Diagnostic, files: map[string]string) {
+    if file_info, ok := diagnostic.file_info.(parser.DiangosticFileInfo); ok {
+        if file_content, ok := files[file_info.name]; ok {
+            line, col, line_start_index, line_end_index := get_diagnostic_file_preview_values(file_content, file_info.start_index, file_info.end_index)
+
+            fmt.printf("%v%v:%v:%v%v ", COLOR_WHIE_BOLD, file_info.name, line, col, COLOR_RESET)
+
+            print_diagnostic_severity_and_message(diagnostic.severity, diagnostic.message)
+            fmt.println()
+
+            fmt.printf(" %v%3v%v %v", COLOR_WHITE_DIM, line, COLOR_RESET, "┃")
+            fmt.printf(file_content[line_start_index:line_end_index])
+            fmt.println()
+
+            underline_start := file_info.start_index - line_start_index
+            underline_len := file_info.end_index - file_info.start_index
+
+            fmt.printf("     ┃")
+
+            for i := 0; i < underline_start; i += 1 {
+                fmt.printf(" ")
+            }
+
+            for i := 0; i < underline_len; i += 1 {
+                fmt.printf("%v^%v", COLOR_ERROR, COLOR_RESET)
+            }
+
+            fmt.println()
+        } else {
+            fmt.printf("%v%v%v ", COLOR_WHIE_BOLD, file_info.name, COLOR_RESET)
+
+            print_diagnostic_severity_and_message(diagnostic.severity, diagnostic.message)
+            fmt.println()
+        }
+    } else {
+        print_diagnostic_severity_and_message(diagnostic.severity, diagnostic.message)
+        fmt.println()
+    }
+}
+
+print_diagnostic_severity_and_message :: proc(severity: parser.DiagnosticSeverity, message: string) {
+    switch severity {
+        case .Info:
+            fmt.printf("%vinfo:%v %v", COLOR_INFO, COLOR_RESET, message)
+        case .Warning:
+            fmt.printf("%vwarning:%v %v", COLOR_WARNING, COLOR_RESET, message)
+        case .Error:
+            fmt.printf("%verror:%v %v", COLOR_ERROR, COLOR_RESET, message)
+    }
+}
+
+get_diagnostic_file_preview_values :: proc(file_content: string, token_start_index: int, token_end_index: int) -> (line := 1, col := 0, line_start_index: int, line_end_index: int) {
+    for i := token_start_index - 1; i >= 0; i -= 1 {
+        if file_content[i] == '\n' {
+            line_start_index = i + 1
+            break
+        }
+    }
+
+    for i := token_end_index; i < len(file_content); i += 1 {
+        if file_content[i] == '\n' {
+            line_end_index = i
+            break
+        }
+    }
+
+    found_col := false
+
+    for i := token_start_index - 1; i >= 0; i -= 1 {
+        if file_content[i] == '\n' {
+            line += 1
+            found_col = true
+        }
+
+        if !found_col {
+            col += 1
+        }
+    }
+
+    return
 }

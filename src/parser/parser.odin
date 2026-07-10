@@ -2,16 +2,11 @@ package parser
 
 import "core:fmt"
 
-ParseError :: struct {
-    message: string,
-    file_start_index: int,
-    file_end_index: int,
-}
-
 ParseContext :: struct {
     cursor: int,
+    file_name: string,
     tokens: [dynamic]Token,
-    diagnostics: [dynamic]ParseError,
+    diagnostics: [dynamic]Diagnostic,
 }
 
 parse_program :: proc(ctx: ^ParseContext) -> (program: ^Program, ok: bool) {
@@ -62,7 +57,7 @@ parse_stmt :: proc(ctx: ^ParseContext) -> (stmt: ^Stmt, ok: bool) {
         return make_return(), true
     }
 
-    parse_error_here(ctx, "Expected '{' or 'if'")
+    parse_error_here(ctx, "Expected '{', 'if' or 'return'")
     return {}, false
 }
 
@@ -301,19 +296,26 @@ token_len :: proc(token: Token) -> int {
     fmt.panicf("token_len: invalid token %v", token)
 }
 
+make_parse_context :: proc(file_name: string, tokens: [dynamic]Token) -> ParseContext {
+    return {
+        file_name = file_name,
+        tokens = tokens,
+    }
+}
+
 parse_error_here :: proc(ctx: ^ParseContext, message: string) {
-    file_start_index := -1
-    file_end_index := -1
+    file_info: Maybe(DiangosticFileInfo)
 
     token, ok := peek_token(ctx)
     if ok {
-        file_start_index = token.file_index
-        file_end_index = token.file_index + token_len(token)
+        file_start_index := token.file_index
+        file_end_index := token.file_index + token_len(token)
+        file_info = DiangosticFileInfo {
+            name = ctx.file_name,
+            start_index = file_start_index,
+            end_index = file_end_index,
+        }
     }
 
-    append(&ctx.diagnostics, ParseError {
-        file_start_index = file_start_index,
-        file_end_index = file_end_index,
-        message = message,
-    })
+    append(&ctx.diagnostics, make_diagnostic(.Error, message, file_info))
 }
