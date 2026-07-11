@@ -12,18 +12,6 @@ Temp :: struct {
     type: Type,
 }
 
-Constant :: union {
-    u8, u16, u32, u64,
-    i8, i16, i32, i64,
-    f32, f64,
-    bool,
-}
-
-Operand :: union {
-    Temp,
-    Constant,
-}
-
 Instr :: union {
     InstrAdd,
     InstrSub,
@@ -48,35 +36,37 @@ Instr :: union {
     InstrCmpGe,
 
     InstrCall,
+    InstrCopy,
 
     InstrPrint,
 }
 
-InstrAdd :: struct { dest: Temp, left: Operand, right: Operand }
-InstrSub :: struct { dest: Temp, left: Operand, right: Operand }
-InstrMul :: struct { dest: Temp, left: Operand, right: Operand }
-InstrDiv :: struct { dest: Temp, left: Operand, right: Operand }
-InstrMod :: struct { dest: Temp, left, right: Operand }
+InstrAdd :: struct { dest: Temp, left: Temp, right: Temp }
+InstrSub :: struct { dest: Temp, left: Temp, right: Temp }
+InstrMul :: struct { dest: Temp, left: Temp, right: Temp }
+InstrDiv :: struct { dest: Temp, left: Temp, right: Temp }
+InstrMod :: struct { dest: Temp, left: Temp, right: Temp }
 
-InstrNeg :: struct { dest: Temp, source: Operand }
-InstrNot :: struct { dest: Temp, source: Operand }
+InstrNeg :: struct { dest: Temp, source: Temp }
+InstrNot :: struct { dest: Temp, source: Temp }
 
-InstrAnd :: struct { dest: Temp, left, right: Operand }
-InstrOr  :: struct { dest: Temp, left, right: Operand }
-InstrXor :: struct { dest: Temp, left, right: Operand }
-InstrShl :: struct { dest: Temp, left, right: Operand }
-InstrShr :: struct { dest: Temp, left, right: Operand }
+InstrAnd :: struct { dest: Temp, left: Temp, right: Temp }
+InstrOr  :: struct { dest: Temp, left: Temp, right: Temp }
+InstrXor :: struct { dest: Temp, left: Temp, right: Temp }
+InstrShl :: struct { dest: Temp, left: Temp, right: Temp }
+InstrShr :: struct { dest: Temp, left: Temp, right: Temp }
 
-InstrCmpEq :: struct { dest: Temp, left: Operand, right: Operand }
-InstrCmpNe :: struct { dest: Temp, left: Operand, right: Operand }
-InstrCmpLt :: struct { dest: Temp, left: Operand, right: Operand }
-InstrCmpLe :: struct { dest: Temp, left: Operand, right: Operand }
-InstrCmpGt :: struct { dest: Temp, left: Operand, right: Operand }
-InstrCmpGe :: struct { dest: Temp, left: Operand, right: Operand }
+InstrCmpEq :: struct { dest: Temp, left: Temp, right: Temp }
+InstrCmpNe :: struct { dest: Temp, left: Temp, right: Temp }
+InstrCmpLt :: struct { dest: Temp, left: Temp, right: Temp }
+InstrCmpLe :: struct { dest: Temp, left: Temp, right: Temp }
+InstrCmpGt :: struct { dest: Temp, left: Temp, right: Temp }
+InstrCmpGe :: struct { dest: Temp, left: Temp, right: Temp }
 
 InstrCall :: struct { func: string }
+InstrCopy :: struct { dest: Temp, value: u64 }
 
-InstrPrint :: struct { source: Operand }
+InstrPrint :: struct { source: Temp }
 
 TermInstr :: union {
     TermInstrJmp,
@@ -85,7 +75,7 @@ TermInstr :: union {
 }
 
 TermInstrJmp :: struct { dest: BlockIndex }
-TermInstrJeq :: struct { source: Operand, dest_eq: BlockIndex, dest_ne: BlockIndex }
+TermInstrJeq :: struct { source: Temp, dest_eq: BlockIndex, dest_ne: BlockIndex }
 TermInstrRet :: struct {  }
 
 Block :: struct {
@@ -99,48 +89,4 @@ Func :: struct {
 
 Program :: struct {
     funcs: map[string]Func,
-}
-
-const_u8 :: proc(num: u8) -> Constant {
-    return num
-}
-
-const_u16 :: proc(num: u16) -> Constant {
-    return num
-}
-
-const_u32 :: proc(num: u32) -> Constant {
-    return num
-}
-
-const_u64 :: proc(num: u64) -> Constant {
-    return num
-}
-
-const_i8 :: proc(num: i8) -> Constant {
-    return num
-}
-
-const_i16 :: proc(num: i16) -> Constant {
-    return num
-}
-
-const_i32 :: proc(num: i32) -> Constant {
-    return num
-}
-
-const_i64 :: proc(num: i64) -> Constant {
-    return num
-}
-
-const_f32 :: proc(num: f32) -> Constant {
-    return num
-}
-
-const_f64 :: proc(num: f64) -> Constant {
-    return num
-}
-
-const_bool :: proc(value: bool) -> Constant {
-    return value
 }

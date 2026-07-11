@@ -37,8 +37,7 @@ compile_file :: proc(file_name: string, file_content: string) {
     ctx: ir.Context
     gen_program(&ctx, program)
     ir.dump_program(&ctx.program)
-    // ir.eval_program(&ctx.program)
-    ir.emit_qbe(&ctx.program)
+    ir.qbe_emit(&ctx.program)
 }
 
 gen_program :: proc(ctx: ^ir.Context, program: ^parser.Program) {
@@ -119,12 +118,12 @@ gen_print :: proc(ctx: ^ir.Context, stmt: ^parser.Print) {
     ir.print(ctx, gen_expr(ctx, stmt.value))
 }
 
-gen_expr :: proc(ctx: ^ir.Context, expr: ^parser.Expr) -> ir.Operand {
+gen_expr :: proc(ctx: ^ir.Context, expr: ^parser.Expr) -> ir.Temp {
     switch &it in expr {
         case parser.BoolLit:
-            return ir.const_bool(it.value)
+            return ir.copy(ctx, it.value ? 1 : 0)
         case parser.NumberLit:
-            return ir.const_u64(it.value)
+            return ir.copy(ctx, it.value)
         case parser.BinaryOp:
             return gen_binary_op(ctx, &it)
         case parser.UnaryOp:
@@ -134,7 +133,7 @@ gen_expr :: proc(ctx: ^ir.Context, expr: ^parser.Expr) -> ir.Operand {
     panic("gen_expr: invalid expression")
 }
 
-gen_binary_op :: proc(ctx: ^ir.Context, expr: ^parser.BinaryOp) -> ir.Operand {
+gen_binary_op :: proc(ctx: ^ir.Context, expr: ^parser.BinaryOp) -> ir.Temp {
     left := gen_expr(ctx, expr.left)
     right := gen_expr(ctx, expr.right)
 
@@ -160,7 +159,7 @@ gen_binary_op :: proc(ctx: ^ir.Context, expr: ^parser.BinaryOp) -> ir.Operand {
     fmt.panicf("gen_binary_op: invalid binary op %v", expr.op)
 }
 
-gen_unary_op :: proc(ctx: ^ir.Context, expr: ^parser.UnaryOp) -> ir.Operand {
+gen_unary_op :: proc(ctx: ^ir.Context, expr: ^parser.UnaryOp) -> ir.Temp {
     operand := gen_expr(ctx, expr.operand)
 
     switch expr.op {

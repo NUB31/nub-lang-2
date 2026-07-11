@@ -5,15 +5,15 @@ import "core:fmt"
 import "core:strings"
 
 QbeEnv :: struct {
-    sb: strings.Builder
+    sb: strings.Builder,
 }
 
-emit_qbe :: proc(program: ^Program) {
+qbe_emit :: proc(program: ^Program) {
     env: QbeEnv
 
     for name, &func in program.funcs {
-        emit_func(&env, name, &func)
-        strings.write_string(&env.sb, "\n")
+        qbe_emit_func(&env, name, &func)
+        qbe_write_newline(&env)
     }
 
     fmt.println(transmute(string) env.sb.buf[:])
@@ -32,7 +32,7 @@ emit_qbe :: proc(program: ^Program) {
     }
 }
 
-emit_func :: proc(env: ^QbeEnv, name: string, func: ^Func) {
+qbe_emit_func :: proc(env: ^QbeEnv, name: string, func: ^Func) {
     if len(func.blocks) <= 0 {
         fmt.panicf("emit_func: func must have at least one block")
     }
@@ -44,9 +44,8 @@ emit_func :: proc(env: ^QbeEnv, name: string, func: ^Func) {
     strings.write_string(&env.sb, "    jmp @b0\n")
 
     for block, i in func.blocks {
-        strings.write_string(&env.sb, "@b")
-        strings.write_int(&env.sb, i)
-        strings.write_string(&env.sb, "\n")
+        qbe_write_label(env, cast(BlockIndex)i)
+        qbe_write_newline(env)
 
         for instr in block.instructions {
             strings.write_string(&env.sb, "    ")
@@ -90,56 +89,56 @@ emit_func :: proc(env: ^QbeEnv, name: string, func: ^Func) {
                     panic("cmpge: not implemented")
                 case InstrCall:
                     panic("call: not implemented")
+                case InstrCopy:
+                    qbe_write_temp(env, it.dest)
+                    strings.write_string(&env.sb, " =l copy ")
+                    strings.write_u64(&env.sb, it.value)
                 case InstrPrint:
                     panic("print: not implemented")
             }
 
-            strings.write_string(&env.sb, "\n")
+            qbe_write_newline(env)
         }
 
         strings.write_string(&env.sb, "    ")
 
         switch it in block.terminator {
             case TermInstrJmp:
-                strings.write_string(&env.sb, "jmp @")
-                strings.write_int(&env.sb, cast(int)it.dest)
+                strings.write_string(&env.sb, "jmp ")
+                qbe_write_label(env, it.dest)
             case TermInstrRet:
                 strings.write_string(&env.sb, "ret")
             case TermInstrJeq:
                 strings.write_string(&env.sb, "jnz ")
-                write_operand(env, it.source)
-                strings.write_string(&env.sb, ", @")
-                strings.write_int(&env.sb, cast(int)it.dest_eq)
-                strings.write_string(&env.sb, ", @")
-                strings.write_int(&env.sb, cast(int)it.dest_ne)
+                qbe_write_temp(env, it.source)
+                qbe_write_seperator(env)
+                qbe_write_label(env, it.dest_eq)
+                qbe_write_seperator(env)
+                qbe_write_label(env, it.dest_ne)
         }
 
-        strings.write_string(&env.sb, "\n")
+        qbe_write_newline(env)
     }
 
     strings.write_string(&env.sb, "}\n")
 }
 
-write_operand :: proc(env: ^QbeEnv, operand: Operand) {
-    switch it in operand {
-        case Temp:
-            strings.write_string(&env.sb, "t")
-            strings.write_int(&env.sb, it.num)
-        case Constant:
-            switch it in it {
-                case u8:   strings.write_u64(&env.sb, cast(u64)it)
-                case u16:  strings.write_u64(&env.sb, cast(u64)it)
-                case u32:  strings.write_u64(&env.sb, cast(u64)it)
-                case u64:  strings.write_u64(&env.sb, it)
-                case i8:   strings.write_i64(&env.sb, cast(i64)it)
-                case i16:  strings.write_i64(&env.sb, cast(i64)it)
-                case i32:  strings.write_i64(&env.sb, cast(i64)it)
-                case i64:  strings.write_i64(&env.sb, it)
-                case f32:  strings.write_f32(&env.sb, it, 'f')
-                case f64:  strings.write_f64(&env.sb, it, 'f')
-                case bool: strings.write_u64(&env.sb, it ? 1 : 0)
-            }
-    }
+qbe_write_temp :: proc(env: ^QbeEnv, temp: Temp) {
+    strings.write_string(&env.sb, "%t")
+    strings.write_int(&env.sb, temp.num)
+}
+
+qbe_write_label :: proc(env: ^QbeEnv, i: BlockIndex) {
+    strings.write_string(&env.sb, "@b")
+    strings.write_int(&env.sb, cast(int)i)
+}
+
+qbe_write_seperator :: proc(env: ^QbeEnv) {
+    strings.write_string(&env.sb, ", ")
+}
+
+qbe_write_newline :: proc(env: ^QbeEnv) {
+    strings.write_string(&env.sb, "\n")
 }
 
 run_command :: proc(args: []string) -> bool {
