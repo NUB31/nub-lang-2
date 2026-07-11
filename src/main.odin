@@ -10,14 +10,14 @@ VERBOSE := true
 
 main :: proc() {
     if len(os.args) == 1 {
-        fmt.eprintln("ERROR: no input files")
+        fmt.eprintln("no input files")
         os.exit(1)
     }
 
     for arg in os.args[1:] {
         file_content, err := os.read_entire_file(arg, context.allocator)
         if err != nil {
-            os.print_error(os.stderr, err, "ERROR")
+            os.print_error(os.stderr, err, "failed to read file. os error")
             return
         }
 
@@ -40,7 +40,7 @@ compile_file :: proc(file_name: string, file_content: string) {
 
     ir_ctx: ir.Context
     gen_program(&ir_ctx, program)
-    // ir.dump_program(&ctx.program)
+    ir.ir_dump_program(&ir_ctx.program)
 
     sb: strings.Builder
     ir.qbe_emit(&sb, &ir_ctx.program)
