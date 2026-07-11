@@ -1,19 +1,23 @@
 package main
 
+import "core:strings"
 import "core:os"
 import "core:fmt"
 import "ir"
 import "parser"
 
+VERBOSE := true
+
 main :: proc() {
     if len(os.args) == 1 {
         fmt.eprintln("ERROR: no input files")
+        os.exit(1)
     }
 
     for arg in os.args[1:] {
         file_content, err := os.read_entire_file(arg, context.allocator)
         if err != nil {
-            os.print_error(os.stdout, err, "ERROR")
+            os.print_error(os.stderr, err, "ERROR")
             return
         }
 
@@ -32,140 +36,56 @@ compile_file :: proc(file_name: string, file_content: string) {
 
     if !ok do return
 
-    parser.dump_program(program)
+    // parser.dump_program(program)
 
-    ctx: ir.Context
-    gen_program(&ctx, program)
-    ir.dump_program(&ctx.program)
-    ir.qbe_emit(&ctx.program)
-}
+    ir_ctx: ir.Context
+    gen_program(&ir_ctx, program)
+    // ir.dump_program(&ctx.program)
 
-gen_program :: proc(ctx: ^ir.Context, program: ^parser.Program) {
-    for func in program.funcs {
-        gen_func(ctx, func)
+    sb: strings.Builder
+    ir.qbe_emit(&sb, &ir_ctx.program)
+
+    if err := os.make_directory(".build"); err != nil && err != .Exist {
+        os.print_error(os.stderr, err, "failed to create build output directory. os error")
+        os.exit(1)
+    }
+
+    if err := os.write_entire_file(".build/out.ssa", strings.to_string(sb)); err != nil {
+        os.print_error(os.stderr, err, "failed to write ssa file to output directory. os error")
+        os.exit(1)
+    }
+
+    qbe_exit_code, qbe_err := run_command("qbe", ".build/out.ssa", "-o", ".build/out.S")
+    if qbe_err != nil {
+        os.print_error(os.stderr, qbe_err, "failed to run qbe backend for code generation. os error")
+        os.exit(1)
+    }
+
+    if qbe_exit_code != 0 {
+        fmt.eprintfln("compiler error: qbe exited with exit code %v", qbe_exit_code)
+        os.exit(1)
+    }
+
+    gcc_exit_code, gcc_err := run_command("gcc", ".build/out.S", "-o", ".build/out")
+    if gcc_err != nil {
+        os.print_error(os.stderr, gcc_err, "failed to run gcc for linking. os error")
+        os.exit(1)
+    }
+
+    if gcc_exit_code != 0 {
+        fmt.eprintfln("compiler error: gcc exited with exit code %v", gcc_exit_code)
+        os.exit(1)
     }
 }
 
-gen_func :: proc(ctx: ^ir.Context, func: ^parser.Func) {
-    ir.begin_func(ctx, func.name)
-    gen_stmt(ctx, func.body)
+run_command :: proc(args: ..string) -> (exit_code: int, err: os.Error) {
+    desc := os.Process_Desc { command = args }
 
-    // implicit return
-    if !ir.is_current_block_terminated(ctx) {
-        ir.ret(ctx)
-    }
-}
-
-gen_stmt :: proc(ctx: ^ir.Context, stmt: ^parser.Stmt) {
-    switch &it in stmt {
-        case parser.Block:
-            gen_block(ctx, &it)
-        case parser.If:
-            gen_if(ctx, &it)
-        case parser.For:
-            gen_for(ctx, &it)
-        case parser.Print:
-            gen_print(ctx, &it)
-        case parser.Return:
-            ir.ret(ctx)
-    }
-}
-
-gen_block :: proc(ctx: ^ir.Context, stmt: ^parser.Block) {
-    for it in stmt.statements {
-        gen_stmt(ctx, it)
-    }
-}
-
-gen_if :: proc(ctx: ^ir.Context, stmt: ^parser.If) {
-    condition := gen_expr(ctx, stmt.condition)
-
-    if_body := ir.add_block(ctx)
-    if_end := ir.add_block(ctx)
-
-    ir.jeq(ctx, condition, if_body, if_end)
-
-    ir.set_active_block(ctx, if_body)
-    gen_stmt(ctx, stmt.body)
-    if !ir.is_current_block_terminated(ctx) {
-        ir.jmp(ctx, if_end)
+    if VERBOSE {
+        desc.stderr = os.stderr
     }
 
-    ir.set_active_block(ctx, if_end)
-}
-
-gen_for :: proc(ctx: ^ir.Context, stmt: ^parser.For) {
-    loop_condition := ir.add_block(ctx)
-    loop_body := ir.add_block(ctx)
-    loop_end := ir.add_block(ctx)
-
-    ir.jmp(ctx, loop_condition)
-
-    ir.set_active_block(ctx, loop_condition)
-    condition := gen_expr(ctx, stmt.condition)
-    ir.jeq(ctx, condition, loop_body, loop_end)
-
-    ir.set_active_block(ctx, loop_body)
-    gen_stmt(ctx, stmt.body)
-    if !ir.is_current_block_terminated(ctx) {
-        ir.jmp(ctx, loop_condition)
-    }
-
-    ir.set_active_block(ctx, loop_end)
-}
-
-gen_print :: proc(ctx: ^ir.Context, stmt: ^parser.Print) {
-    ir.print(ctx, gen_expr(ctx, stmt.value))
-}
-
-gen_expr :: proc(ctx: ^ir.Context, expr: ^parser.Expr) -> ir.Temp {
-    switch &it in expr {
-        case parser.BoolLit:
-            return ir.copy(ctx, it.value ? 1 : 0)
-        case parser.NumberLit:
-            return ir.copy(ctx, it.value)
-        case parser.BinaryOp:
-            return gen_binary_op(ctx, &it)
-        case parser.UnaryOp:
-            return gen_unary_op(ctx, &it)
-    }
-
-    panic("gen_expr: invalid expression")
-}
-
-gen_binary_op :: proc(ctx: ^ir.Context, expr: ^parser.BinaryOp) -> ir.Temp {
-    left := gen_expr(ctx, expr.left)
-    right := gen_expr(ctx, expr.right)
-
-    switch expr.op {
-        case .Add:   return ir.add(ctx, left, right)
-        case .Sub:   return ir.sub(ctx, left, right)
-        case .Mul:   return ir.mul(ctx, left, right)
-        case .Div:   return ir.div(ctx, left, right)
-        case .Mod:   return ir.mod(ctx, left, right)
-        case .And:   return ir.and(ctx, left, right)
-        case .Or:    return ir.or(ctx, left, right)
-        case .Xor:   return ir.xor(ctx, left, right)
-        case .Shl:   return ir.shl(ctx, left, right)
-        case .Shr:   return ir.shr(ctx, left, right)
-        case .CmpEq: return ir.cmp_eq(ctx, left, right)
-        case .CmpNe: return ir.cmp_ne(ctx, left, right)
-        case .CmpLt: return ir.cmp_lt(ctx, left, right)
-        case .CmpLe: return ir.cmp_le(ctx, left, right)
-        case .CmpGt: return ir.cmp_gt(ctx, left, right)
-        case .CmpGe: return ir.cmp_ge(ctx, left, right)
-    }
-
-    fmt.panicf("gen_binary_op: invalid binary op %v", expr.op)
-}
-
-gen_unary_op :: proc(ctx: ^ir.Context, expr: ^parser.UnaryOp) -> ir.Temp {
-    operand := gen_expr(ctx, expr.operand)
-
-    switch expr.op {
-        case .Neg: return ir.neg(ctx, operand)
-        case .Not: return ir.not(ctx, operand)
-    }
-
-    fmt.panicf("gen_unary_op: invalid unary op %v", expr.op)
+    process := os.process_start(desc) or_return
+    state := os.process_wait(process) or_return
+    return state.exit_code, nil
 }

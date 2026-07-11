@@ -59,7 +59,7 @@ is_current_block_terminated :: proc(ctx: ^Context) -> bool {
 }
 
 next_temp :: proc(ctx: ^Context, type: Type) -> Temp {
-    ctx.tmp_index += 1
+    defer ctx.tmp_index += 1
     return Temp { num = ctx.tmp_index, type = type }
 }
 
