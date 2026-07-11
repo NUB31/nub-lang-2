@@ -1,2 +1,5 @@
 debug_build
 src.bin
+out.ssa
+out.S
+out

@@ -37,7 +37,8 @@ compile_file :: proc(file_name: string, file_content: string) {
     ctx: ir.Context
     gen_program(&ctx, program)
     ir.dump_program(&ctx.program)
-    ir.eval_program(&ctx.program)
+    // ir.eval_program(&ctx.program)
+    ir.emit_qbe(&ctx.program)
 }
 
 gen_program :: proc(ctx: ^ir.Context, program: ^parser.Program) {

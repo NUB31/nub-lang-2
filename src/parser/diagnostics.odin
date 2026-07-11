@@ -45,7 +45,7 @@ print_diagnostic :: proc(diagnostic: Diagnostic, source_file: string) {
         fmt.eprintln()
 
         fmt.eprintf(" %v%3v %v%v", COLOR_WHITE_DIM, line, "│", COLOR_RESET)
-        fmt.eprintf(source_file[line_start_index:line_end_index])
+        fmt.eprint(source_file[line_start_index:line_end_index])
         fmt.eprintln()
 
         underline_start := file_info.start_index - line_start_index
