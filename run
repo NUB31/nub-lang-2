@@ -1,0 +1,8 @@
+#!/bin/sh
+
+gcc -c runtime/runtime.c -o runtime/runtime.o
+odin build src -debug
+./src.bin main.nub
+.build/out
+rm src.bin
+rm -rf .build

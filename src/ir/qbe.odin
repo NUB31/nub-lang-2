@@ -72,7 +72,9 @@ qbe_emit_func :: proc(sb: ^strings.Builder, name: string, func: ^Func) {
                     strings.write_string(sb, " =l copy ")
                     strings.write_u64(sb, it.value)
                 case InstrPrint:
-                    panic("print: not implemented")
+                    strings.write_string(sb, "call $_runtime_print(")
+                    qbe_write_temp_with_type(sb, it.source)
+                    strings.write_string(sb, ")")
             }
 
             qbe_write_newline(sb)
@@ -102,6 +104,22 @@ qbe_emit_func :: proc(sb: ^strings.Builder, name: string, func: ^Func) {
 }
 
 qbe_write_temp :: proc(sb: ^strings.Builder, temp: Temp) {
+    strings.write_string(sb, "%t")
+    strings.write_int(sb, temp.num)
+}
+
+qbe_write_temp_with_type :: proc(sb: ^strings.Builder, temp: Temp) {
+    switch temp.type {
+    case .U8, .U16, .U32, .I8, .I16, .I32, .Bool:
+            strings.write_string(sb, "w ")
+        case .U64, .I64:
+            strings.write_string(sb, "l ")
+        case .F32:
+            strings.write_string(sb, "s ")
+        case .F64:
+            strings.write_string(sb, "d ")
+    }
+
     strings.write_string(sb, "%t")
     strings.write_int(sb, temp.num)
 }

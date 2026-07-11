@@ -66,7 +66,7 @@ compile_file :: proc(file_name: string, file_content: string) {
         os.exit(1)
     }
 
-    gcc_exit_code, gcc_err := run_command("gcc", ".build/out.S", "-o", ".build/out")
+    gcc_exit_code, gcc_err := run_command("gcc", ".build/out.S", "runtime/runtime.o", "-o", ".build/out")
     if gcc_err != nil {
         os.print_error(os.stderr, gcc_err, "failed to run gcc for linking. os error")
         os.exit(1)
