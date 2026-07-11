@@ -178,7 +178,14 @@ print_diagnostic :: proc(diagnostic: parser.Diagnostic, file_content: string) {
         }
 
         for i := 0; i < underline_len; i += 1 {
-            fmt.eprintf("%v^%v", COLOR_ERROR, COLOR_RESET)
+            switch diagnostic.severity {
+                case .Info:
+                    fmt.eprintf("%v^%v", COLOR_INFO, COLOR_RESET)
+                case .Warning:
+                    fmt.eprintf("%v^%v", COLOR_WARNING, COLOR_RESET)
+                case .Error:
+                    fmt.eprintf("%v^%v", COLOR_ERROR, COLOR_RESET)
+            }
         }
 
         fmt.eprintln()
