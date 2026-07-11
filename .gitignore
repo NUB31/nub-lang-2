@@ -1,4 +1,3 @@
-debug_build
-src.bin
+nubc.bin
 .build
 runtime/*.o

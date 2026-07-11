@@ -1,8 +1,9 @@
 #!/bin/sh
 
 gcc -c runtime/runtime.c -o runtime/runtime.o
-odin build src -debug
-./src.bin main.nub
+odin build nubc -debug
+./nubc.bin main.nub
 .build/out
-rm src.bin
-rm -rf .build
+# rm nubc.bin
+# rm -rf .build
+# rm runtime/runtime.o
