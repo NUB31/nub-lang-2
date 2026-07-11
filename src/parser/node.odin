@@ -57,13 +57,26 @@ UnaryOp :: struct {
     op: UnaryOpKind,
 }
 
+Stmt :: union {
+    Block,
+    If,
+    For,
+    Print,
+    Return,
+}
+
 Block :: struct {
     statements: [dynamic]^Stmt
 }
 
 If :: struct {
     condition: ^Expr,
-    then: ^Stmt,
+    body: ^Stmt,
+}
+
+For :: struct {
+    condition: ^Expr,
+    body: ^Stmt,
 }
 
 Print :: struct {
@@ -71,13 +84,6 @@ Print :: struct {
 }
 
 Return :: struct {
-}
-
-Stmt :: union {
-    Block,
-    If,
-    Print,
-    Return,
 }
 
 Func :: struct {
@@ -108,9 +114,15 @@ make_block :: proc(statements: [dynamic]^Stmt) -> ^Stmt {
     return stmt
 }
 
-make_if :: proc(condition: ^Expr, then: ^Stmt) -> ^Stmt {
+make_if :: proc(condition: ^Expr, body: ^Stmt) -> ^Stmt {
     stmt := new(Stmt)
-    stmt^ = If { condition, then }
+    stmt^ = If { condition, body }
+    return stmt
+}
+
+make_for :: proc(condition: ^Expr, body: ^Stmt) -> ^Stmt {
+    stmt := new(Stmt)
+    stmt^ = For { condition, body }
     return stmt
 }
 

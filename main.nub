@@ -1,3 +1,5 @@
 func main() {
-    return2
+    for true {
+        return
+    }
 }

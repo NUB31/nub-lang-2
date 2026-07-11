@@ -9,6 +9,7 @@ TokenIdent :: distinct string
 TokenSymbol :: enum {
     Func,
     If,
+    For,
     Return,
 
     Plus,
@@ -144,6 +145,8 @@ lex :: proc(content: string) -> [dynamic]Token {
                     append(&tokens, Token { token_start, false })
                 case "if":
                     append(&tokens, Token { token_start, .If })
+                case "for":
+                    append(&tokens, Token { token_start, .For })
                 case "return":
                     append(&tokens, Token { token_start, .Return })
                 case:

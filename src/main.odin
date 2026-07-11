@@ -62,6 +62,8 @@ gen_stmt :: proc(ctx: ^ir.Context, stmt: ^parser.Stmt) {
             gen_block(ctx, &it)
         case parser.If:
             gen_if(ctx, &it)
+        case parser.For:
+            gen_for(ctx, &it)
         case parser.Print:
             gen_print(ctx, &it)
         case parser.Return:
@@ -78,18 +80,38 @@ gen_block :: proc(ctx: ^ir.Context, stmt: ^parser.Block) {
 gen_if :: proc(ctx: ^ir.Context, stmt: ^parser.If) {
     condition := gen_expr(ctx, stmt.condition)
 
-    if_true := ir.add_block(ctx)
-    if_false := ir.add_block(ctx)
+    if_body := ir.add_block(ctx)
+    if_end := ir.add_block(ctx)
 
-    ir.jeq(ctx, condition, if_true, if_false)
+    ir.jeq(ctx, condition, if_body, if_end)
 
-    ir.set_active_block(ctx, if_true)
-    gen_stmt(ctx, stmt.then)
+    ir.set_active_block(ctx, if_body)
+    gen_stmt(ctx, stmt.body)
     if !ir.is_current_block_terminated(ctx) {
-        ir.jmp(ctx, if_false)
+        ir.jmp(ctx, if_end)
     }
 
-    ir.set_active_block(ctx, if_false)
+    ir.set_active_block(ctx, if_end)
+}
+
+gen_for :: proc(ctx: ^ir.Context, stmt: ^parser.For) {
+    loop_condition := ir.add_block(ctx)
+    loop_body := ir.add_block(ctx)
+    loop_end := ir.add_block(ctx)
+
+    ir.jmp(ctx, loop_condition)
+
+    ir.set_active_block(ctx, loop_condition)
+    condition := gen_expr(ctx, stmt.condition)
+    ir.jeq(ctx, condition, loop_body, loop_end)
+
+    ir.set_active_block(ctx, loop_body)
+    gen_stmt(ctx, stmt.body)
+    if !ir.is_current_block_terminated(ctx) {
+        ir.jmp(ctx, loop_condition)
+    }
+
+    ir.set_active_block(ctx, loop_end)
 }
 
 gen_print :: proc(ctx: ^ir.Context, stmt: ^parser.Print) {

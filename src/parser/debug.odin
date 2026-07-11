@@ -29,8 +29,16 @@ dump_stmt :: proc(stmt: ^Stmt, indent: int) {
             fmt.println("condition:")
             dump_expr(s.condition, indent + 2)
             print_indent(indent + 1)
-            fmt.println("then:")
-            dump_stmt(s.then, indent + 2)
+            fmt.println("body:")
+            dump_stmt(s.body, indent + 2)
+        case For:
+            fmt.println("For:")
+            print_indent(indent + 1)
+            fmt.println("condition:")
+            dump_expr(s.condition, indent + 2)
+            print_indent(indent + 1)
+            fmt.println("body:")
+            dump_stmt(s.body, indent + 2)
         case Print:
             fmt.println("Print:")
             dump_expr(s.value, indent + 1)
