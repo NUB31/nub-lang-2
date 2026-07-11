@@ -515,7 +515,3 @@ eval_cmp_ge :: proc(env: ^FuncEnv, instr: InstrCmpGe) {
 
     env.temps[instr.dest.num] = result
 }
-
-eval_print :: proc(env: ^FuncEnv, instr: InstrPrint) {
-    fmt.println(resolve(env, instr.source))
-}
