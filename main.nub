@@ -1,5 +1,4 @@
 func main() {
-    for true {
-        return
-    }
+    if false print 1
+    if true print 2
 }
