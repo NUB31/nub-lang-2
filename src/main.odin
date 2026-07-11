@@ -200,7 +200,7 @@ print_diagnostic_severity_and_message :: proc(severity: parser.DiagnosticSeverit
 }
 
 get_diagnostic_file_preview_values :: proc(file_content: string, token_start_index: int, token_end_index: int) -> (line := 1, col := 0, line_start_index: int, line_end_index: int) {
-    for i := token_start_index - 1; i >= 0; i -= 1 {
+    for i := token_start_index; i >= 0; i -= 1 {
         if file_content[i] == '\n' {
             line_start_index = i + 1
             break
@@ -216,7 +216,7 @@ get_diagnostic_file_preview_values :: proc(file_content: string, token_start_ind
 
     found_col := false
 
-    for i := token_start_index - 1; i >= 0; i -= 1 {
+    for i := token_start_index; i >= 0; i -= 1 {
         if file_content[i] == '\n' {
             line += 1
             found_col = true
