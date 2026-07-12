@@ -59,18 +59,12 @@ parse_stmt :: proc(ctx: ^ParseContext) -> (stmt: ^Stmt, ok: bool) {
         return make_for(condition, body), true
     }
 
-    if peek_symbol(ctx, .Print) {
-        consume_token(ctx)
-        value := parse_expr(ctx) or_return
-        return make_print(value), true
-    }
-
     if peek_symbol(ctx, .Return) {
         consume_token(ctx)
         return make_return(), true
     }
 
-    parse_error_here(ctx, "Expected '{', 'if' or 'return'")
+    parse_error_here(ctx, "Expected '{', 'if', 'for' or 'return'")
     return {}, false
 }
 
@@ -261,7 +255,6 @@ symbol_as_string :: proc(symbol: TokenSymbol) -> string {
         case .Func: return "func"
         case .If: return "if"
         case .For: return "for"
-        case .Print: return "print"
         case .Return: return "return"
         case .Plus: return "+"
         case .Minus: return "-"
@@ -281,7 +274,6 @@ symbol_expected_error_message :: proc(symbol: TokenSymbol) -> string {
         case .Func: return "Expected 'func'"
         case .If: return "Expected 'if'"
         case .For: return "Expected 'for'"
-        case .Print: return "Expected 'print'"
         case .Return: return "Expected 'return'"
         case .Plus: return "Expected '+'"
         case .Minus: return "Expected '-'"

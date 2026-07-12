@@ -28,8 +28,6 @@ gen_stmt :: proc(ctx: ^ir.Context, stmt: ^parser.Stmt) {
             gen_if(ctx, &it)
         case parser.For:
             gen_for(ctx, &it)
-        case parser.Print:
-            gen_print(ctx, &it)
         case parser.Return:
             ir.ret(ctx)
     }
@@ -78,16 +76,12 @@ gen_for :: proc(ctx: ^ir.Context, stmt: ^parser.For) {
     ir.set_active_block(ctx, loop_end)
 }
 
-gen_print :: proc(ctx: ^ir.Context, stmt: ^parser.Print) {
-    ir.print(ctx, gen_expr(ctx, stmt.value))
-}
-
-gen_expr :: proc(ctx: ^ir.Context, expr: ^parser.Expr) -> ir.Temp {
+gen_expr :: proc(ctx: ^ir.Context, expr: ^parser.Expr) -> ir.Operand {
     switch &it in expr {
         case parser.BoolLit:
-            return ir.copy(ctx, it.value ? 1 : 0)
+            return cast(ir.Const)it.value
         case parser.NumberLit:
-            return ir.copy(ctx, it.value)
+            return cast(ir.Const)it.value
         case parser.BinaryOp:
             return gen_binary_op(ctx, &it)
         case parser.UnaryOp:
@@ -97,7 +91,7 @@ gen_expr :: proc(ctx: ^ir.Context, expr: ^parser.Expr) -> ir.Temp {
     panic("gen_expr: invalid expression")
 }
 
-gen_binary_op :: proc(ctx: ^ir.Context, expr: ^parser.BinaryOp) -> ir.Temp {
+gen_binary_op :: proc(ctx: ^ir.Context, expr: ^parser.BinaryOp) -> ir.Operand {
     left := gen_expr(ctx, expr.left)
     right := gen_expr(ctx, expr.right)
 
@@ -123,7 +117,7 @@ gen_binary_op :: proc(ctx: ^ir.Context, expr: ^parser.BinaryOp) -> ir.Temp {
     fmt.panicf("gen_binary_op: invalid binary op %v", expr.op)
 }
 
-gen_unary_op :: proc(ctx: ^ir.Context, expr: ^parser.UnaryOp) -> ir.Temp {
+gen_unary_op :: proc(ctx: ^ir.Context, expr: ^parser.UnaryOp) -> ir.Operand {
     operand := gen_expr(ctx, expr.operand)
 
     switch expr.op {

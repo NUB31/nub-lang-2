@@ -67,14 +67,6 @@ qbe_emit_func :: proc(sb: ^strings.Builder, name: string, func: ^Func) {
                     panic("cmpge: not implemented")
                 case InstrCall:
                     panic("call: not implemented")
-                case InstrCopy:
-                    qbe_write_temp(sb, it.dest)
-                    strings.write_string(sb, " =l copy ")
-                    strings.write_u64(sb, it.value)
-                case InstrPrint:
-                    strings.write_string(sb, "call $_runtime_print(")
-                    qbe_write_temp_with_type(sb, it.source)
-                    strings.write_string(sb, ")")
             }
 
             qbe_write_newline(sb)
@@ -90,7 +82,7 @@ qbe_emit_func :: proc(sb: ^strings.Builder, name: string, func: ^Func) {
                 strings.write_string(sb, "ret")
             case TermInstrJeq:
                 strings.write_string(sb, "jnz ")
-                qbe_write_temp(sb, it.source)
+                qbe_write_operand(sb, it.source)
                 qbe_write_seperator(sb)
                 qbe_write_label(sb, it.dest_eq)
                 qbe_write_seperator(sb)
@@ -103,25 +95,41 @@ qbe_emit_func :: proc(sb: ^strings.Builder, name: string, func: ^Func) {
     strings.write_string(sb, "}\n")
 }
 
-qbe_write_temp :: proc(sb: ^strings.Builder, temp: Temp) {
-    strings.write_string(sb, "%t")
-    strings.write_int(sb, temp.num)
-}
-
-qbe_write_temp_with_type :: proc(sb: ^strings.Builder, temp: Temp) {
-    switch temp.type {
-    case .U8, .U16, .U32, .I8, .I16, .I32, .Bool:
-            strings.write_string(sb, "w ")
-        case .U64, .I64:
-            strings.write_string(sb, "l ")
-        case .F32:
-            strings.write_string(sb, "s ")
-        case .F64:
-            strings.write_string(sb, "d ")
+qbe_write_operand :: proc(sb: ^strings.Builder, operand: Operand) {
+    switch it in operand {
+        case Temp: {
+            strings.write_string(sb, "%t")
+            strings.write_int(sb, it.num)
+        }
+        case Const: {
+            switch it in it {
+                case u8:
+                    strings.write_u64(sb, cast(u64)it)
+                case u16:
+                    strings.write_u64(sb, cast(u64)it)
+                case u32:
+                    strings.write_u64(sb, cast(u64)it)
+                case u64:
+                    strings.write_u64(sb, cast(u64)it)
+                case i8:
+                    strings.write_i64(sb, cast(i64)it)
+                case i16:
+                    strings.write_i64(sb, cast(i64)it)
+                case i32:
+                    strings.write_i64(sb, cast(i64)it)
+                case i64:
+                    strings.write_i64(sb, cast(i64)it)
+                case f32:
+                    strings.write_string(sb, "s_")
+                    strings.write_f32(sb, it, 'f')
+                case f64:
+                    strings.write_string(sb, "d_")
+                    strings.write_f64(sb, it, 'f')
+                case bool:
+                    strings.write_string(sb, it ? "1" : "0")
+            }
+        }
     }
-
-    strings.write_string(sb, "%t")
-    strings.write_int(sb, temp.num)
 }
 
 qbe_write_label :: proc(sb: ^strings.Builder, i: BlockIndex) {

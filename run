@@ -8,8 +8,8 @@ odin build nubc -debug
 ./nubc.bin main.nub
 .build/out
 
-rm nubc.bin
-rm -r .build
-rm runtime/intrinsics.o
-rm runtime/sys.o
-rm runtime/runtime.a
+# rm nubc.bin
+# rm -r .build
+# rm runtime/intrinsics.o
+# rm runtime/sys.o
+# rm runtime/runtime.a

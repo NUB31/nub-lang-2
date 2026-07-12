@@ -61,7 +61,6 @@ Stmt :: union {
     Block,
     If,
     For,
-    Print,
     Return,
 }
 
@@ -77,10 +76,6 @@ If :: struct {
 For :: struct {
     condition: ^Expr,
     body: ^Stmt,
-}
-
-Print :: struct {
-    value: ^Expr,
 }
 
 Return :: struct {
@@ -123,12 +118,6 @@ make_if :: proc(condition: ^Expr, body: ^Stmt) -> ^Stmt {
 make_for :: proc(condition: ^Expr, body: ^Stmt) -> ^Stmt {
     stmt := new(Stmt)
     stmt^ = For { condition, body }
-    return stmt
-}
-
-make_print :: proc(value: ^Expr) -> ^Stmt {
-    stmt := new(Stmt)
-    stmt^ = Print { value }
     return stmt
 }
 

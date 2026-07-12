@@ -39,9 +39,6 @@ dump_stmt :: proc(stmt: ^Stmt, indent: int) {
             print_indent(indent + 1)
             fmt.println("body:")
             dump_stmt(s.body, indent + 2)
-        case Print:
-            fmt.println("Print:")
-            dump_expr(s.value, indent + 1)
         case Return:
             fmt.println("Return")
     }

@@ -53,9 +53,8 @@ ir_dump_instr :: proc(instr: Instr) {
         case InstrCmpLe: ir_dump_write_instruction(it.dest, "cmple", it.left, it.right)
         case InstrCmpGt: ir_dump_write_instruction(it.dest, "cmpgt", it.left, it.right)
         case InstrCmpGe: ir_dump_write_instruction(it.dest, "cmpge", it.left, it.right)
-        case InstrCall:  fmt.printf("call %v", it.func)
-        case InstrCopy:  fmt.printf("t%v = copy %v", it.dest.num, it.value)
-        case InstrPrint: ir_dump_write_instruction(nil, "print", it.source)
+        case InstrCall:
+            fmt.printf("call %v", it.func)
     }
 
     fmt.println()
@@ -66,16 +65,21 @@ ir_dump_terminator :: proc(terminator: TermInstr) {
     fmt.print("    ")
 
     switch it in terminator {
-        case TermInstrJmp: fmt.printf("jmp b%v", it.dest)
-        case TermInstrRet: fmt.printf("ret")
-        case TermInstrJeq: fmt.printf("jeq t%v, b%v, b%v", it.source.num, it.dest_eq, it.dest_ne)
+        case TermInstrJmp:
+            fmt.printf("jmp b%v", it.dest)
+        case TermInstrRet:
+            fmt.print("ret")
+        case TermInstrJeq:
+            fmt.print("jeq ")
+            ir_dump_write_operand(it.source)
+            fmt.printf(", b%v, b%v", it.dest_eq, it.dest_ne)
     }
 
     fmt.println()
 }
 
 @(private)
-ir_dump_write_instruction :: proc(dest: Maybe(Temp), instruction: string, args: ..Temp) {
+ir_dump_write_instruction :: proc(dest: Maybe(Temp), instruction: string, args: ..Operand) {
     if dest_val, ok := dest.(Temp); ok {
         fmt.printf("t%v = ", dest_val.num)
     }
@@ -83,10 +87,23 @@ ir_dump_write_instruction :: proc(dest: Maybe(Temp), instruction: string, args: 
     fmt.print(instruction)
 
     if (len(args) > 0) {
-        fmt.print(" t%v", args[0].num)
+        ir_dump_write_operand(args[0])
+        fmt.print(" ")
 
         for arg in args[1:] {
-            fmt.print(", t%v", arg.num)
+            fmt.print(", ")
+            ir_dump_write_operand(arg)
+
         }
+    }
+}
+
+@(private)
+ir_dump_write_operand :: proc(operand: Operand) {
+    switch it in operand {
+        case Temp:
+            fmt.printf("t%v", it.num)
+        case Const:
+            fmt.printf("%v", it)
     }
 }
