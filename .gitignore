@@ -1,3 +1,4 @@
 nubc.bin
 .build
 runtime/*.o
+runtime/*.a

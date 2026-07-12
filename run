@@ -1,9 +1,15 @@
 #!/bin/sh
 
-gcc -c runtime/runtime.c -o runtime/runtime.o
+gcc -nostdlib -nostdinc -std=c23 -Wall -Werror -Wconversion -g -c runtime/intrinsics.c -o runtime/intrinsics.o
+gcc -g -c runtime/sys.S -o runtime/sys.o
+ar rcs runtime/runtime.a runtime/intrinsics.o runtime/sys.o
+
 odin build nubc -debug
 ./nubc.bin main.nub
 .build/out
-# rm nubc.bin
-# rm -rf .build
-# rm runtime/runtime.o
+
+rm nubc.bin
+rm -r .build
+rm runtime/intrinsics.o
+rm runtime/sys.o
+rm runtime/runtime.a
