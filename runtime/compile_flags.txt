@@ -1,0 +1,7 @@
+-nostdlib
+-nostdinc
+-std=c23
+-Wall
+-Werror
+-Wconversion
+-g
