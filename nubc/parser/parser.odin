@@ -34,9 +34,9 @@ parse_func :: proc(ctx: ^ParseContext) -> (func: ^Func, ok: bool) {
 }
 
 parse_stmt :: proc(ctx: ^ParseContext) -> (stmt: ^Stmt, ok: bool) {
-    statements: [dynamic]^Stmt
-
     if peek_symbol(ctx, .OpenCurly) {
+        statements: [dynamic]^Stmt
+
         consume_token(ctx)
         for has_token(ctx) && !peek_symbol(ctx, .CloseCurly) {
             child_stmt := parse_stmt(ctx) or_return
