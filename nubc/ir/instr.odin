@@ -1,5 +1,7 @@
 package ir
 
+import "core:fmt"
+
 Type :: enum {
     U8, U16, U32, U64,
     I8, I16, I32, I64,
@@ -77,7 +79,7 @@ InstrCmpLe :: struct { dest: OperandTemp, left: Operand, right: Operand }
 InstrCmpGt :: struct { dest: OperandTemp, left: Operand, right: Operand }
 InstrCmpGe :: struct { dest: OperandTemp, left: Operand, right: Operand }
 
-InstrCall :: struct { func: Operand }
+InstrCall :: struct { func: Operand, parameters: [dynamic]Operand }
 
 TermInstr :: union {
     TermInstrJmp,
@@ -100,4 +102,28 @@ Func :: struct {
 
 Program :: struct {
     funcs: map[string]Func,
+}
+
+get_operand_type :: proc(operand: Operand) -> Type {
+    switch it in operand {
+        case OperandTemp: return it.type
+        case OperandConst: {
+            switch it in it {
+                case u8:   return .U8
+                case u16:  return .U16
+                case u32:  return .U32
+                case u64:  return .U64
+                case i8:   return .I8
+                case i16:  return .I16
+                case i32:  return .I32
+                case i64:  return .I64
+                case f32:  return .F32
+                case f64:  return .F64
+                case bool: return .Bool
+            }
+        }
+        case OperandFunc: return .U64
+    }
+
+    fmt.panicf("get_operand_type: invalid operand")
 }

@@ -68,7 +68,30 @@ qbe_emit_func :: proc(sb: ^strings.Builder, name: string, func: ^Func) {
                 case InstrCall:
                     strings.write_string(sb, "call ")
                     qbe_write_operand(sb, it.func)
-                    strings.write_string(sb, "()")
+                    strings.write_string(sb, "(")
+
+                    for parameter in it.parameters {
+                        type := get_operand_type(parameter)
+
+                        switch type {
+                            case .U8:   strings.write_string(sb, "ub ")
+                            case .U16:  strings.write_string(sb, "uh ")
+                            case .U32:  strings.write_string(sb, "w ")
+                            case .U64:  strings.write_string(sb, "l ")
+                            case .I8:   strings.write_string(sb, "sb ")
+                            case .I16:  strings.write_string(sb, "sh ")
+                            case .I32:  strings.write_string(sb, "w ")
+                            case .I64:  strings.write_string(sb, "l ")
+                            case .F32:  strings.write_string(sb, "s ")
+                            case .F64:  strings.write_string(sb, "d ")
+                            case .Bool: strings.write_string(sb, "ub ")
+                        }
+
+                        qbe_write_operand(sb, parameter)
+                        strings.write_string(sb, ", ")
+                    }
+
+                    strings.write_string(sb, ")")
             }
 
             qbe_write_newline(sb)

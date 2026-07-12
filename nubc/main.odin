@@ -34,9 +34,10 @@ compile_file :: proc(file_name: string, file_content: string) {
         parser.print_diagnostic(diagnostic, file_content)
     }
 
-    if !ok do return
-
-    // parser.dump_program(program)
+    if !ok {
+        fmt.eprintln("compiler error: parser failed")
+        return
+    }
 
     ir_ctx: ir.Context
     gen_program(&ir_ctx, program)

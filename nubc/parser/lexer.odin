@@ -10,18 +10,24 @@ TokenSymbol :: enum {
     Func,
     If,
     For,
+    Let,
     Return,
 
     Plus,
     Minus,
     Star,
     FSlash,
+    Eq,
+    Caret,
+    Colon,
+    Semi,
+    Period,
+    Comma,
     OpenParen,
     CloseParen,
     OpenCurly,
     CloseCurly,
 
-    Caret,
     U8,
     U16,
     U32,
@@ -34,6 +40,7 @@ TokenSymbol :: enum {
     F64,
     Bool,
     String,
+    Void,
 }
 
 Token :: struct {
@@ -125,6 +132,30 @@ lex :: proc(content: string) -> [dynamic]Token {
                 append(&tokens, Token { token_start, .FSlash })
                 i += 1
                 continue
+            case '=':
+                append(&tokens, Token { token_start, .Eq })
+                i += 1
+                continue
+            case '^':
+                append(&tokens, Token { token_start, .Caret })
+                i += 1
+                continue
+            case ':':
+                append(&tokens, Token { token_start, .Colon })
+                i += 1
+                continue
+            case ';':
+                append(&tokens, Token { token_start, .Semi })
+                i += 1
+                continue
+            case '.':
+                append(&tokens, Token { token_start, .Period })
+                i += 1
+                continue
+            case ',':
+                append(&tokens, Token { token_start, .Comma })
+                i += 1
+                continue
             case '(':
                 append(&tokens, Token { token_start, .OpenParen })
                 i += 1
@@ -141,13 +172,10 @@ lex :: proc(content: string) -> [dynamic]Token {
                 append(&tokens, Token { token_start, .CloseCurly })
                 i += 1
                 continue
-            case '^':
-                append(&tokens, Token { token_start, .Caret })
-                i += 1
-                continue
         }
 
-        if is_alpha(content[i]) || content[i] == '_' {
+        if is_alpha(content[i]) || content[i] == '_' || content[i] == '@' {
+            i += 1
             for i < len(content) && (is_alpha(content[i]) || is_numeric(content[i]) || content[i] == '_') {
                 i += 1
             }
@@ -165,6 +193,8 @@ lex :: proc(content: string) -> [dynamic]Token {
                     append(&tokens, Token { token_start, .If })
                 case "for":
                     append(&tokens, Token { token_start, .For })
+                case "let":
+                    append(&tokens, Token { token_start, .Let })
                 case "return":
                     append(&tokens, Token { token_start, .Return })
                 case "u8":
@@ -191,6 +221,8 @@ lex :: proc(content: string) -> [dynamic]Token {
                     append(&tokens, Token { token_start, .Bool })
                 case "string":
                     append(&tokens, Token { token_start, .String })
+                case "void":
+                    append(&tokens, Token { token_start, .Void })
                 case:
                     append(&tokens, Token { token_start, cast(TokenIdent)slice })
             }

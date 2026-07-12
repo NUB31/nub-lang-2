@@ -171,8 +171,8 @@ cmp_ge :: proc(ctx: ^Context, left: Operand, right: Operand) -> OperandTemp {
     return dest
 }
 
-call :: proc(ctx: ^Context, func: Operand) {
-    append_instr(ctx, InstrCall { func = func })
+call :: proc(ctx: ^Context, func: Operand, parameters: [dynamic]Operand) {
+    append_instr(ctx, InstrCall { func = func, parameters = parameters })
 }
 
 jmp :: proc(ctx: ^Context, dest: BlockIndex) {
@@ -185,28 +185,4 @@ jeq :: proc(ctx: ^Context, source: Operand, dest_eq: BlockIndex, dest_ne: BlockI
 
 ret :: proc(ctx: ^Context) {
     set_terminator(ctx, TermInstrRet {})
-}
-
-get_operand_type :: proc(operand: Operand) -> Type {
-    switch it in operand {
-        case OperandTemp: return it.type
-        case OperandConst: {
-            switch it in it {
-                case u8:   return .U8
-                case u16:  return .U16
-                case u32:  return .U32
-                case u64:  return .U64
-                case i8:   return .I8
-                case i16:  return .I16
-                case i32:  return .I32
-                case i64:  return .I64
-                case f32:  return .F32
-                case f64:  return .F64
-                case bool: return .Bool
-            }
-        }
-        case OperandFunc: return .U64
-    }
-
-    fmt.panicf("get_operand_type: invalid operand %v", operand)
 }

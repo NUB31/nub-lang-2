@@ -5,6 +5,7 @@ import "ir"
 import "parser"
 
 funcs: map[string]ir.OperandFunc
+vars: map[string]ir.Operand
 
 gen_program :: proc(ctx: ^ir.Context, program: ^parser.Program) {
     for func, i in program.funcs {
@@ -28,16 +29,50 @@ gen_func :: proc(ctx: ^ir.Context, func: ^parser.Func) {
 
 gen_stmt :: proc(ctx: ^ir.Context, stmt: ^parser.Stmt) {
     switch &it in stmt {
-        case parser.StmtBlock:
+        case parser.StmtBlock: {
             gen_block(ctx, &it)
-        case parser.StmtIf:
+        }
+        case parser.StmtIf: {
             gen_if(ctx, &it)
-        case parser.StmtFor:
+        }
+        case parser.StmtFor:  {
             gen_for(ctx, &it)
-        case parser.StmtReturn:
+        }
+        case parser.StmtReturn: {
             ir.ret(ctx)
-        case parser.StmtCall:
-            ir.call(ctx, gen_expr(ctx, it.func))
+        }
+        case parser.StmtCall: {
+            func := gen_expr(ctx, it.func)
+            parameters: [dynamic]ir.Operand
+            for parameter in it.parameters {
+                p := gen_expr(ctx, it.func)
+                append(&parameters, p)
+            }
+
+            ir.call(ctx, func, parameters)
+        }
+        case parser.StmtVarDecl: {
+            vars[it.name] = gen_expr(ctx, it.value)
+        }
+        case parser.StmtPrint: {
+            parameters: [dynamic]ir.Operand
+            value := gen_expr(ctx, it.value)
+            append(&parameters, value)
+
+            switch ir.get_operand_type(value) {
+                case .U8:   ir.call(ctx, ir.OperandFunc { "_runtime_print_u8" }, parameters)
+                case .U16:  ir.call(ctx, ir.OperandFunc { "_runtime_print_u16" }, parameters)
+                case .U32:  ir.call(ctx, ir.OperandFunc { "_runtime_print_u32" }, parameters)
+                case .U64:  ir.call(ctx, ir.OperandFunc { "_runtime_print_u64" }, parameters)
+                case .I8:   ir.call(ctx, ir.OperandFunc { "_runtime_print_i8" }, parameters)
+                case .I16:  ir.call(ctx, ir.OperandFunc { "_runtime_print_i16" }, parameters)
+                case .I32:  ir.call(ctx, ir.OperandFunc { "_runtime_print_i32" }, parameters)
+                case .I64:  ir.call(ctx, ir.OperandFunc { "_runtime_print_i64" }, parameters)
+                case .F32:  ir.call(ctx, ir.OperandFunc { "_runtime_print_f32" }, parameters)
+                case .F64:  ir.call(ctx, ir.OperandFunc { "_runtime_print_f64" }, parameters)
+                case .Bool: ir.call(ctx, ir.OperandFunc { "_runtime_print_bool" }, parameters)
+            }
+        }
     }
 }
 
@@ -95,7 +130,15 @@ gen_expr :: proc(ctx: ^ir.Context, expr: ^parser.Expr) -> ir.Operand {
         case parser.ExprUnaryOp:
             return gen_unary_op(ctx, &it)
         case parser.ExprIdent:
-            return funcs[it.name]
+            if it.name in vars {
+                return vars[it.name]
+            }
+
+            if it.name in funcs {
+                return funcs[it.name]
+            }
+
+            panic("gen_expr: unknown identifier")
     }
 
     panic("gen_expr: invalid expression")

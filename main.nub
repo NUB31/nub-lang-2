@@ -1,6 +1,4 @@
-func main() {
-    uwu()
-}
-
-func uwu() {
+func main(): void {
+    let x: bool = false
+    @print(x)
 }

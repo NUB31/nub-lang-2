@@ -27,6 +27,7 @@ parse_func :: proc(ctx: ^ParseContext) -> (func: ^Func, ok: bool) {
     expect_symbol(ctx, .OpenParen) or_return
     expect_symbol(ctx, .CloseParen) or_return
 
+    expect_symbol(ctx, .Colon) or_return
     return_type := parse_type(ctx) or_return
     body := parse_stmt(ctx) or_return
 
@@ -45,6 +46,16 @@ parse_stmt :: proc(ctx: ^ParseContext) -> (stmt: ^Stmt, ok: bool) {
         expect_symbol(ctx, .CloseCurly)
 
         return make_stmt_block(statements), true
+    }
+
+    if peek_symbol(ctx, .Let) {
+        consume_token(ctx)
+        name := expect_ident(ctx) or_return
+        expect_symbol(ctx, .Colon) or_return
+        type := parse_type(ctx) or_return
+        expect_symbol(ctx, .Eq) or_return
+        value := parse_expr(ctx) or_return
+        return make_stmt_var_decl(cast(string)name, type, value), true
     }
 
     if peek_symbol(ctx, .If) {
@@ -66,12 +77,33 @@ parse_stmt :: proc(ctx: ^ParseContext) -> (stmt: ^Stmt, ok: bool) {
         return make_stmt_return(), true
     }
 
+    if ident, ok := peek_ident(ctx); ok && ident == "@print" {
+        consume_token(ctx)
+        expect_symbol(ctx, .OpenParen) or_return
+        value := parse_expr(ctx) or_return
+        expect_symbol(ctx, .CloseParen) or_return
+        return make_stmt_print(value), true
+    }
+
     expr := parse_expr(ctx) or_return
 
     if peek_symbol(ctx, .OpenParen) {
         consume_token(ctx)
+
+        parameters: [dynamic]^Expr
+
+        if !peek_symbol(ctx, .OpenParen) {
+            first := parse_expr(ctx) or_return
+            append(&parameters, first)
+
+            for peek_symbol(ctx, .Comma) {
+                param := parse_expr(ctx) or_return
+                append(&parameters, param)
+            }
+        }
+
         expect_symbol(ctx, .CloseParen)
-        return make_stmt_call(expr), true
+        return make_stmt_call(expr, parameters), true
     }
 
     parse_error_here(ctx, "Expected '('")
@@ -188,10 +220,16 @@ parse_type :: proc(ctx: ^ParseContext) -> (type: ^Type, ok: bool) {
         return make_type_primitive(.String), true
     }
 
+    if peek_symbol(ctx, .Void) {
+        consume_token(ctx);
+        return make_type_primitive(.Void), true
+    }
+
     if ident, ok := peek_ident(ctx); ok {
         return make_type_named(cast(TypeNamed)ident), true
     }
 
+    parse_error_here(ctx, "Expected a type")
     return nil, false
 }
 
@@ -349,16 +387,22 @@ symbol_as_string :: proc(symbol: TokenSymbol) -> string {
         case .Func: return "func"
         case .If: return "if"
         case .For: return "for"
+        case .Let: return "lest"
         case .Return: return "return"
         case .Plus: return "+"
         case .Minus: return "-"
         case .Star: return "*"
         case .FSlash: return "/"
+        case .Eq: return "="
+        case .Caret: return "^"
+        case .Colon: return ":"
+        case .Semi: return ";"
+        case .Period: return "."
+        case .Comma: return ","
         case .OpenParen: return "("
         case .CloseParen: return ")"
         case .OpenCurly: return "{"
         case .CloseCurly: return "}"
-        case .Caret: return "^"
         case .U8: return "u8"
         case .U16: return "u16"
         case .U32: return "u32"
@@ -371,6 +415,7 @@ symbol_as_string :: proc(symbol: TokenSymbol) -> string {
         case .F64: return "f64"
         case .Bool: return "bool"
         case .String: return "string"
+        case .Void: return "void"
     }
 
     fmt.panicf("token_as_string: invalid symbol %v", symbol)
@@ -381,16 +426,22 @@ symbol_expected_error_message :: proc(symbol: TokenSymbol) -> string {
         case .Func: return "Expected 'func'"
         case .If: return "Expected 'if'"
         case .For: return "Expected 'for'"
+        case .Let: return "Expected 'let'"
         case .Return: return "Expected 'return'"
         case .Plus: return "Expected '+'"
         case .Minus: return "Expected '-'"
         case .Star: return "Expected '*'"
         case .FSlash: return "Expected '/'"
+        case .Eq: return "Expected '='"
+        case .Caret: return "Expected '^'"
+        case .Colon: return "Expected ':'"
+        case .Semi: return "Expected ';'"
+        case .Period: return "Expected '.'"
+        case .Comma: return "Expected ','"
         case .OpenParen: return "Expected '('"
         case .CloseParen: return "Expected ')'"
         case .OpenCurly: return "Expected '{'"
         case .CloseCurly: return "Expected '}'"
-        case .Caret: return "Expected '^'"
         case .U8: return "Expected 'u8'"
         case .U16: return "Expected 'u16'"
         case .U32: return "Expected 'u32'"
@@ -403,6 +454,7 @@ symbol_expected_error_message :: proc(symbol: TokenSymbol) -> string {
         case .F64: return "Expected 'f64'"
         case .Bool: return "Expected 'bool'"
         case .String: return "Expected 'string'"
+        case .Void: return "Expected 'void'"
     }
 
     fmt.panicf("symbol_expected_error_message: invalid symbol %v", symbol)

@@ -12,14 +12,22 @@ Func :: struct {
 
 Stmt :: union {
     StmtBlock,
+    StmtVarDecl,
     StmtIf,
     StmtFor,
     StmtCall,
     StmtReturn,
+    StmtPrint,
 }
 
 StmtBlock :: struct {
     statements: [dynamic]^Stmt
+}
+
+StmtVarDecl :: struct {
+    name: string,
+    type: ^Type,
+    value: ^Expr,
 }
 
 StmtIf :: struct {
@@ -34,9 +42,14 @@ StmtFor :: struct {
 
 StmtCall :: struct {
     func: ^Expr,
+    parameters: [dynamic]^Expr,
 }
 
 StmtReturn :: struct {
+}
+
+StmtPrint :: struct {
+    value: ^Expr
 }
 
 Expr :: union {
@@ -100,6 +113,7 @@ TypePrimitive :: enum {
     F32, F64,
     Bool,
     String,
+    Void,
 }
 
 TypeNamed :: distinct string
@@ -134,6 +148,12 @@ make_stmt_block :: proc(statements: [dynamic]^Stmt) -> ^Stmt {
     return stmt
 }
 
+make_stmt_var_decl :: proc(name: string, type: ^Type, value: ^Expr) -> ^Stmt {
+    stmt := new(Stmt)
+    stmt^ = StmtVarDecl { name, type, value }
+    return stmt
+}
+
 make_stmt_if :: proc(condition: ^Expr, body: ^Stmt) -> ^Stmt {
     stmt := new(Stmt)
     stmt^ = StmtIf { condition, body }
@@ -146,15 +166,21 @@ make_stmt_for :: proc(condition: ^Expr, body: ^Stmt) -> ^Stmt {
     return stmt
 }
 
-make_stmt_call :: proc(func: ^Expr) -> ^Stmt {
+make_stmt_call :: proc(func: ^Expr, parameters: [dynamic]^Expr) -> ^Stmt {
     stmt := new(Stmt)
-    stmt^ = StmtCall { func }
+    stmt^ = StmtCall { func, parameters }
     return stmt
 }
 
 make_stmt_return :: proc() -> ^Stmt {
     stmt := new(Stmt)
     stmt^ = StmtReturn {}
+    return stmt
+}
+
+make_stmt_print :: proc(value: ^Expr) -> ^Stmt {
+    stmt := new(Stmt)
+    stmt^ = StmtPrint { value }
     return stmt
 }
 

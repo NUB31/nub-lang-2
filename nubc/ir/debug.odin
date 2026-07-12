@@ -56,6 +56,10 @@ ir_dump_instr :: proc(instr: Instr) {
         case InstrCall:
             fmt.printf("call ")
             ir_dump_write_operand(it.func)
+            for parameter in it.parameters {
+                fmt.printf(" ")
+                ir_dump_write_operand(parameter)
+            }
     }
 
     fmt.println()
