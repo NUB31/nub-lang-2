@@ -54,7 +54,8 @@ ir_dump_instr :: proc(instr: Instr) {
         case InstrCmpGt: ir_dump_write_instruction(it.dest, "cmpgt", it.left, it.right)
         case InstrCmpGe: ir_dump_write_instruction(it.dest, "cmpge", it.left, it.right)
         case InstrCall:
-            fmt.printf("call %v", it.func)
+            fmt.printf("call ")
+            ir_dump_write_operand(it.func)
     }
 
     fmt.println()
@@ -79,8 +80,8 @@ ir_dump_terminator :: proc(terminator: TermInstr) {
 }
 
 @(private)
-ir_dump_write_instruction :: proc(dest: Maybe(Temp), instruction: string, args: ..Operand) {
-    if dest_val, ok := dest.(Temp); ok {
+ir_dump_write_instruction :: proc(dest: Maybe(OperandTemp), instruction: string, args: ..Operand) {
+    if dest_val, ok := dest.(OperandTemp); ok {
         fmt.printf("t%v = ", dest_val.num)
     }
 
@@ -101,9 +102,11 @@ ir_dump_write_instruction :: proc(dest: Maybe(Temp), instruction: string, args: 
 @(private)
 ir_dump_write_operand :: proc(operand: Operand) {
     switch it in operand {
-        case Temp:
+        case OperandTemp:
             fmt.printf("t%v", it.num)
-        case Const:
+        case OperandConst:
             fmt.printf("%v", it)
+        case OperandFunc:
+            fmt.printf("%v", it.name)
     }
 }

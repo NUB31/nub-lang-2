@@ -58,120 +58,120 @@ is_current_block_terminated :: proc(ctx: ^Context) -> bool {
     return block.terminator != nil
 }
 
-next_temp :: proc(ctx: ^Context, type: Type) -> Temp {
+next_temp :: proc(ctx: ^Context, type: Type) -> OperandTemp {
     defer ctx.tmp_index += 1
-    return Temp { num = ctx.tmp_index, type = type }
+    return OperandTemp { num = ctx.tmp_index, type = type }
 }
 
-add :: proc(ctx: ^Context, left: Operand, right: Operand) -> Temp {
+add :: proc(ctx: ^Context, left: Operand, right: Operand) -> OperandTemp {
     dest := next_temp(ctx, get_operand_type(left))
     append_instr(ctx, InstrAdd { dest = dest, left = left, right = right })
     return dest
 }
 
-sub :: proc(ctx: ^Context, left: Operand, right: Operand) -> Temp {
+sub :: proc(ctx: ^Context, left: Operand, right: Operand) -> OperandTemp {
     dest := next_temp(ctx, get_operand_type(left))
     append_instr(ctx, InstrSub { dest = dest, left = left, right = right })
     return dest
 }
 
-mul :: proc(ctx: ^Context, left: Operand, right: Operand) -> Temp {
+mul :: proc(ctx: ^Context, left: Operand, right: Operand) -> OperandTemp {
     dest := next_temp(ctx, get_operand_type(left))
     append_instr(ctx, InstrMul { dest = dest, left = left, right = right })
     return dest
 }
 
-div :: proc(ctx: ^Context, left: Operand, right: Operand) -> Temp {
+div :: proc(ctx: ^Context, left: Operand, right: Operand) -> OperandTemp {
     dest := next_temp(ctx, get_operand_type(left))
     append_instr(ctx, InstrDiv { dest = dest, left = left, right = right })
     return dest
 }
 
-mod :: proc(ctx: ^Context, left: Operand, right: Operand) -> Temp {
+mod :: proc(ctx: ^Context, left: Operand, right: Operand) -> OperandTemp {
     dest := next_temp(ctx, get_operand_type(left))
     append_instr(ctx, InstrMod { dest = dest, left = left, right = right })
     return dest
 }
 
-neg :: proc(ctx: ^Context, source: Operand) -> Temp {
+neg :: proc(ctx: ^Context, source: Operand) -> OperandTemp {
     dest := next_temp(ctx, get_operand_type(source))
     append_instr(ctx, InstrNeg { dest = dest, source = source })
     return dest
 }
 
-not :: proc(ctx: ^Context, source: Operand) -> Temp {
+not :: proc(ctx: ^Context, source: Operand) -> OperandTemp {
     dest := next_temp(ctx, get_operand_type(source))
     append_instr(ctx, InstrNot { dest = dest, source = source })
     return dest
 }
 
-and :: proc(ctx: ^Context, left: Operand, right: Operand) -> Temp {
+and :: proc(ctx: ^Context, left: Operand, right: Operand) -> OperandTemp {
     dest := next_temp(ctx, get_operand_type(left))
     append_instr(ctx, InstrAnd { dest = dest, left = left, right = right })
     return dest
 }
 
-or :: proc(ctx: ^Context, left: Operand, right: Operand) -> Temp {
+or :: proc(ctx: ^Context, left: Operand, right: Operand) -> OperandTemp {
     dest := next_temp(ctx, get_operand_type(left))
     append_instr(ctx, InstrOr { dest = dest, left = left, right = right })
     return dest
 }
 
-xor :: proc(ctx: ^Context, left: Operand, right: Operand) -> Temp {
+xor :: proc(ctx: ^Context, left: Operand, right: Operand) -> OperandTemp {
     dest := next_temp(ctx, get_operand_type(left))
     append_instr(ctx, InstrXor { dest = dest, left = left, right = right })
     return dest
 }
 
-shl :: proc(ctx: ^Context, left: Operand, right: Operand) -> Temp {
+shl :: proc(ctx: ^Context, left: Operand, right: Operand) -> OperandTemp {
     dest := next_temp(ctx, get_operand_type(left))
     append_instr(ctx, InstrShl { dest = dest, left = left, right = right })
     return dest
 }
 
-shr :: proc(ctx: ^Context, left: Operand, right: Operand) -> Temp {
+shr :: proc(ctx: ^Context, left: Operand, right: Operand) -> OperandTemp {
     dest := next_temp(ctx, get_operand_type(left))
     append_instr(ctx, InstrShr { dest = dest, left = left, right = right })
     return dest
 }
 
-cmp_eq :: proc(ctx: ^Context, left: Operand, right: Operand) -> Temp {
+cmp_eq :: proc(ctx: ^Context, left: Operand, right: Operand) -> OperandTemp {
     dest := next_temp(ctx, get_operand_type(left))
     append_instr(ctx, InstrCmpEq { dest = dest, left = left, right = right })
     return dest
 }
 
-cmp_ne :: proc(ctx: ^Context, left: Operand, right: Operand) -> Temp {
+cmp_ne :: proc(ctx: ^Context, left: Operand, right: Operand) -> OperandTemp {
     dest := next_temp(ctx, get_operand_type(left))
     append_instr(ctx, InstrCmpNe { dest = dest, left = left, right = right })
     return dest
 }
 
-cmp_lt :: proc(ctx: ^Context, left: Operand, right: Operand) -> Temp {
+cmp_lt :: proc(ctx: ^Context, left: Operand, right: Operand) -> OperandTemp {
     dest := next_temp(ctx, get_operand_type(left))
     append_instr(ctx, InstrCmpLt { dest = dest, left = left, right = right })
     return dest
 }
 
-cmp_le :: proc(ctx: ^Context, left: Operand, right: Operand) -> Temp {
+cmp_le :: proc(ctx: ^Context, left: Operand, right: Operand) -> OperandTemp {
     dest := next_temp(ctx, get_operand_type(left))
     append_instr(ctx, InstrCmpLe { dest = dest, left = left, right = right })
     return dest
 }
 
-cmp_gt :: proc(ctx: ^Context, left: Operand, right: Operand) -> Temp {
+cmp_gt :: proc(ctx: ^Context, left: Operand, right: Operand) -> OperandTemp {
     dest := next_temp(ctx, get_operand_type(left))
     append_instr(ctx, InstrCmpGt { dest = dest, left = left, right = right })
     return dest
 }
 
-cmp_ge :: proc(ctx: ^Context, left: Operand, right: Operand) -> Temp {
+cmp_ge :: proc(ctx: ^Context, left: Operand, right: Operand) -> OperandTemp {
     dest := next_temp(ctx, get_operand_type(left))
     append_instr(ctx, InstrCmpGe { dest = dest, left = left, right = right })
     return dest
 }
 
-call :: proc(ctx: ^Context, func: string) {
+call :: proc(ctx: ^Context, func: Operand) {
     append_instr(ctx, InstrCall { func = func })
 }
 
@@ -189,8 +189,8 @@ ret :: proc(ctx: ^Context) {
 
 get_operand_type :: proc(operand: Operand) -> Type {
     switch it in operand {
-        case Temp: return it.type
-        case Const:
+        case OperandTemp: return it.type
+        case OperandConst: {
             switch it in it {
                 case u8:   return .U8
                 case u16:  return .U16
@@ -204,6 +204,8 @@ get_operand_type :: proc(operand: Operand) -> Type {
                 case f64:  return .F64
                 case bool: return .Bool
             }
+        }
+        case OperandFunc: return .U64
     }
 
     fmt.panicf("get_operand_type: invalid operand %v", operand)

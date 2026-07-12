@@ -7,21 +7,26 @@ Type :: enum {
     Bool,
 }
 
-Temp :: struct {
+OperandTemp :: struct {
     num: int,
     type: Type,
 }
 
-Const :: union {
+OperandConst :: union {
     u8, u16, u32, u64,
     i8, i16, i32, i64,
     f32, f64,
     bool,
 }
 
+OperandFunc :: struct {
+    name: string,
+}
+
 Operand :: union {
-    Temp,
-    Const,
+    OperandTemp,
+    OperandConst,
+    OperandFunc,
 }
 
 Instr :: union {
@@ -50,29 +55,29 @@ Instr :: union {
     InstrCall,
 }
 
-InstrAdd :: struct { dest: Temp, left: Operand, right: Operand }
-InstrSub :: struct { dest: Temp, left: Operand, right: Operand }
-InstrMul :: struct { dest: Temp, left: Operand, right: Operand }
-InstrDiv :: struct { dest: Temp, left: Operand, right: Operand }
-InstrMod :: struct { dest: Temp, left: Operand, right: Operand }
+InstrAdd :: struct { dest: OperandTemp, left: Operand, right: Operand }
+InstrSub :: struct { dest: OperandTemp, left: Operand, right: Operand }
+InstrMul :: struct { dest: OperandTemp, left: Operand, right: Operand }
+InstrDiv :: struct { dest: OperandTemp, left: Operand, right: Operand }
+InstrMod :: struct { dest: OperandTemp, left: Operand, right: Operand }
 
-InstrNeg :: struct { dest: Temp, source: Operand }
-InstrNot :: struct { dest: Temp, source: Operand }
+InstrNeg :: struct { dest: OperandTemp, source: Operand }
+InstrNot :: struct { dest: OperandTemp, source: Operand }
 
-InstrAnd :: struct { dest: Temp, left: Operand, right: Operand }
-InstrOr  :: struct { dest: Temp, left: Operand, right: Operand }
-InstrXor :: struct { dest: Temp, left: Operand, right: Operand }
-InstrShl :: struct { dest: Temp, left: Operand, right: Operand }
-InstrShr :: struct { dest: Temp, left: Operand, right: Operand }
+InstrAnd :: struct { dest: OperandTemp, left: Operand, right: Operand }
+InstrOr  :: struct { dest: OperandTemp, left: Operand, right: Operand }
+InstrXor :: struct { dest: OperandTemp, left: Operand, right: Operand }
+InstrShl :: struct { dest: OperandTemp, left: Operand, right: Operand }
+InstrShr :: struct { dest: OperandTemp, left: Operand, right: Operand }
 
-InstrCmpEq :: struct { dest: Temp, left: Operand, right: Operand }
-InstrCmpNe :: struct { dest: Temp, left: Operand, right: Operand }
-InstrCmpLt :: struct { dest: Temp, left: Operand, right: Operand }
-InstrCmpLe :: struct { dest: Temp, left: Operand, right: Operand }
-InstrCmpGt :: struct { dest: Temp, left: Operand, right: Operand }
-InstrCmpGe :: struct { dest: Temp, left: Operand, right: Operand }
+InstrCmpEq :: struct { dest: OperandTemp, left: Operand, right: Operand }
+InstrCmpNe :: struct { dest: OperandTemp, left: Operand, right: Operand }
+InstrCmpLt :: struct { dest: OperandTemp, left: Operand, right: Operand }
+InstrCmpLe :: struct { dest: OperandTemp, left: Operand, right: Operand }
+InstrCmpGt :: struct { dest: OperandTemp, left: Operand, right: Operand }
+InstrCmpGe :: struct { dest: OperandTemp, left: Operand, right: Operand }
 
-InstrCall :: struct { func: string }
+InstrCall :: struct { func: Operand }
 
 TermInstr :: union {
     TermInstrJmp,

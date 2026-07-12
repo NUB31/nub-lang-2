@@ -1,10 +1,41 @@
 package parser
 
-Type :: enum {
-    U8, U16, U32, U64,
-    I8, I16, I32, I64,
-    F32, F64,
-    Bool,
+Program :: struct {
+    funcs: [dynamic]^Func,
+}
+
+Func :: struct {
+    name: string,
+    body: ^Stmt,
+}
+
+Stmt :: union {
+    Block,
+    If,
+    For,
+    Call,
+    Return,
+}
+
+Block :: struct {
+    statements: [dynamic]^Stmt
+}
+
+If :: struct {
+    condition: ^Expr,
+    body: ^Stmt,
+}
+
+For :: struct {
+    condition: ^Expr,
+    body: ^Stmt,
+}
+
+Call :: struct {
+    func: ^Expr,
+}
+
+Return :: struct {
 }
 
 Expr :: union {
@@ -12,6 +43,7 @@ Expr :: union {
     NumberLit,
     BinaryOp,
     UnaryOp,
+    Ident,
 }
 
 BoolLit :: struct {
@@ -57,37 +89,15 @@ UnaryOp :: struct {
     op: UnaryOpKind,
 }
 
-Stmt :: union {
-    Block,
-    If,
-    For,
-    Return,
-}
-
-Block :: struct {
-    statements: [dynamic]^Stmt
-}
-
-If :: struct {
-    condition: ^Expr,
-    body: ^Stmt,
-}
-
-For :: struct {
-    condition: ^Expr,
-    body: ^Stmt,
-}
-
-Return :: struct {
-}
-
-Func :: struct {
+Ident :: struct {
     name: string,
-    body: ^Stmt,
 }
 
-Program :: struct {
-    funcs: [dynamic]^Func,
+Type :: enum {
+    U8, U16, U32, U64,
+    I8, I16, I32, I64,
+    F32, F64,
+    Bool,
 }
 
 make_program :: proc(funcs: [dynamic]^Func) -> ^Program {
@@ -121,6 +131,12 @@ make_for :: proc(condition: ^Expr, body: ^Stmt) -> ^Stmt {
     return stmt
 }
 
+make_call :: proc(func: ^Expr) -> ^Stmt {
+    stmt := new(Stmt)
+    stmt^ = Call { func }
+    return stmt
+}
+
 make_return :: proc() -> ^Stmt {
     stmt := new(Stmt)
     stmt^ = Return {}
@@ -136,6 +152,12 @@ make_bool_lit :: proc(value: bool) -> ^Expr {
 make_number_lit :: proc(value: u64) -> ^Expr {
     expr := new(Expr)
     expr^ = NumberLit { value }
+    return expr
+}
+
+make_ident :: proc(name: string) -> ^Expr {
+    expr := new(Expr)
+    expr^ = Ident { name }
     return expr
 }
 

@@ -41,6 +41,11 @@ dump_stmt :: proc(stmt: ^Stmt, indent: int) {
             dump_stmt(s.body, indent + 2)
         case Return:
             fmt.println("Return")
+        case Call:
+            fmt.println("Call")
+            print_indent(indent + 1)
+            fmt.println("func:")
+            dump_expr(s.func, indent + 2)
     }
 }
 
@@ -58,6 +63,8 @@ dump_expr :: proc(expr: ^Expr, indent: int) {
         case UnaryOp:
             fmt.printf("UnaryOp(%v):\n", e.op)
             dump_expr(e.operand, indent + 1)
+        case Ident:
+            fmt.printf("Ident(%v):\n", e.name)
     }
 }
 

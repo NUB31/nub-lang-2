@@ -66,7 +66,9 @@ qbe_emit_func :: proc(sb: ^strings.Builder, name: string, func: ^Func) {
                 case InstrCmpGe:
                     panic("cmpge: not implemented")
                 case InstrCall:
-                    panic("call: not implemented")
+                    strings.write_string(sb, "call ")
+                    qbe_write_operand(sb, it.func)
+                    strings.write_string(sb, "()")
             }
 
             qbe_write_newline(sb)
@@ -97,11 +99,11 @@ qbe_emit_func :: proc(sb: ^strings.Builder, name: string, func: ^Func) {
 
 qbe_write_operand :: proc(sb: ^strings.Builder, operand: Operand) {
     switch it in operand {
-        case Temp: {
+        case OperandTemp: {
             strings.write_string(sb, "%t")
             strings.write_int(sb, it.num)
         }
-        case Const: {
+        case OperandConst: {
             switch it in it {
                 case u8:
                     strings.write_u64(sb, cast(u64)it)
@@ -128,6 +130,10 @@ qbe_write_operand :: proc(sb: ^strings.Builder, operand: Operand) {
                 case bool:
                     strings.write_string(sb, it ? "1" : "0")
             }
+        }
+        case OperandFunc: {
+            strings.write_string(sb, "$")
+            strings.write_string(sb, it.name)
         }
     }
 }

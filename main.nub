@@ -1,2 +1,6 @@
 func main() {
+    uwu()
+}
+
+func uwu() {
 }

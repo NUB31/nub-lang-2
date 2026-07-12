@@ -4,7 +4,13 @@ import "core:fmt"
 import "ir"
 import "parser"
 
+funcs: map[string]ir.OperandFunc
+
 gen_program :: proc(ctx: ^ir.Context, program: ^parser.Program) {
+    for func, i in program.funcs {
+        funcs[func.name] = ir.OperandFunc { name = func.name }
+    }
+
     for func in program.funcs {
         gen_func(ctx, func)
     }
@@ -30,6 +36,8 @@ gen_stmt :: proc(ctx: ^ir.Context, stmt: ^parser.Stmt) {
             gen_for(ctx, &it)
         case parser.Return:
             ir.ret(ctx)
+        case parser.Call:
+            ir.call(ctx, gen_expr(ctx, it.func))
     }
 }
 
@@ -79,13 +87,15 @@ gen_for :: proc(ctx: ^ir.Context, stmt: ^parser.For) {
 gen_expr :: proc(ctx: ^ir.Context, expr: ^parser.Expr) -> ir.Operand {
     switch &it in expr {
         case parser.BoolLit:
-            return cast(ir.Const)it.value
+            return cast(ir.OperandConst)it.value
         case parser.NumberLit:
-            return cast(ir.Const)it.value
+            return cast(ir.OperandConst)it.value
         case parser.BinaryOp:
             return gen_binary_op(ctx, &it)
         case parser.UnaryOp:
             return gen_unary_op(ctx, &it)
+        case parser.Ident:
+            return funcs[it.name]
     }
 
     panic("gen_expr: invalid expression")

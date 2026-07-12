@@ -14,7 +14,7 @@ parse_program :: proc(ctx: ^ParseContext) -> (program: ^Program, ok: bool) {
 
     for ctx.cursor < len(ctx.tokens) {
         func, ok := parse_func(ctx)
-        if !ok do return {}, false
+        if !ok do return nil, false
         append(&funcs, func)
     }
 
@@ -64,8 +64,16 @@ parse_stmt :: proc(ctx: ^ParseContext) -> (stmt: ^Stmt, ok: bool) {
         return make_return(), true
     }
 
-    parse_error_here(ctx, "Expected '{', 'if', 'for' or 'return'")
-    return {}, false
+    expr := parse_expr(ctx) or_return
+
+    if peek_symbol(ctx, .OpenParen) {
+        consume_token(ctx)
+        expect_symbol(ctx, .CloseParen)
+        return make_call(expr), true
+    }
+
+    parse_error_here(ctx, "Expected '('")
+    return nil, false
 }
 
 parse_expr :: proc(ctx: ^ParseContext) -> (expr: ^Expr, ok: bool) {
@@ -92,7 +100,7 @@ parse_expr_leaf :: proc(ctx: ^ParseContext) -> (expr: ^Expr, ok: bool) {
         case TokenBoolLit:
             return make_bool_lit(auto_cast it), true
         case TokenIdent:
-            panic("parse_expr_leaf: identifiers not implemented")
+            return make_ident(auto_cast it), true
         case TokenSymbol:
             panic("parse_expr_leaf: symbols not implemented")
     }
@@ -213,7 +221,7 @@ expect_ident :: proc(ctx: ^ParseContext) -> (ident: TokenIdent, ok: bool) {
 peek_symbol_any :: proc(ctx: ^ParseContext) -> (symbol: TokenSymbol, ok: bool) {
     token, token_ok := peek_token(ctx)
     if !token_ok {
-        return {}, false
+        return nil, false
     }
 
     symbol, ok = token.value.(TokenSymbol)
