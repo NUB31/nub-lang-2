@@ -18,12 +18,12 @@ dump_func :: proc(func: ^Func) {
 dump_stmt :: proc(stmt: ^Stmt, indent: int) {
     print_indent(indent)
     switch s in stmt^ {
-        case Block:
+        case StmtBlock:
             fmt.println("Block:")
             for inner in s.statements {
                 dump_stmt(inner, indent + 1)
             }
-        case If:
+        case StmtIf:
             fmt.println("If:")
             print_indent(indent + 1)
             fmt.println("condition:")
@@ -31,7 +31,7 @@ dump_stmt :: proc(stmt: ^Stmt, indent: int) {
             print_indent(indent + 1)
             fmt.println("body:")
             dump_stmt(s.body, indent + 2)
-        case For:
+        case StmtFor:
             fmt.println("For:")
             print_indent(indent + 1)
             fmt.println("condition:")
@@ -39,9 +39,9 @@ dump_stmt :: proc(stmt: ^Stmt, indent: int) {
             print_indent(indent + 1)
             fmt.println("body:")
             dump_stmt(s.body, indent + 2)
-        case Return:
+        case StmtReturn:
             fmt.println("Return")
-        case Call:
+        case StmtCall:
             fmt.println("Call")
             print_indent(indent + 1)
             fmt.println("func:")
@@ -52,18 +52,18 @@ dump_stmt :: proc(stmt: ^Stmt, indent: int) {
 dump_expr :: proc(expr: ^Expr, indent: int) {
     print_indent(indent)
     switch e in expr^ {
-        case BoolLit:
+        case ExprBoolLit:
             fmt.printf("BoolLit(%v)\n", e.value)
-        case NumberLit:
+        case ExprNumberLit:
             fmt.printf("NumberLit(%v)\n", e.value)
-        case BinaryOp:
+        case ExprBinaryOp:
             fmt.printf("BinaryOp(%v):\n", e.op)
             dump_expr(e.left, indent + 1)
             dump_expr(e.right, indent + 1)
-        case UnaryOp:
+        case ExprUnaryOp:
             fmt.printf("UnaryOp(%v):\n", e.op)
             dump_expr(e.operand, indent + 1)
-        case Ident:
+        case ExprIdent:
             fmt.printf("Ident(%v):\n", e.name)
     }
 }

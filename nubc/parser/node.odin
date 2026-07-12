@@ -10,51 +10,51 @@ Func :: struct {
 }
 
 Stmt :: union {
-    Block,
-    If,
-    For,
-    Call,
-    Return,
+    StmtBlock,
+    StmtIf,
+    StmtFor,
+    StmtCall,
+    StmtReturn,
 }
 
-Block :: struct {
+StmtBlock :: struct {
     statements: [dynamic]^Stmt
 }
 
-If :: struct {
+StmtIf :: struct {
     condition: ^Expr,
     body: ^Stmt,
 }
 
-For :: struct {
+StmtFor :: struct {
     condition: ^Expr,
     body: ^Stmt,
 }
 
-Call :: struct {
+StmtCall :: struct {
     func: ^Expr,
 }
 
-Return :: struct {
+StmtReturn :: struct {
 }
 
 Expr :: union {
-    BoolLit,
-    NumberLit,
-    BinaryOp,
-    UnaryOp,
-    Ident,
+    ExprBoolLit,
+    ExprNumberLit,
+    ExprBinaryOp,
+    ExprUnaryOp,
+    ExprIdent,
 }
 
-BoolLit :: struct {
+ExprBoolLit :: struct {
     value: bool,
 }
 
-NumberLit :: struct {
+ExprNumberLit :: struct {
     value: u64,
 }
 
-BinaryOpKind :: enum {
+ExprBinaryOpKind :: enum {
     Add,
     Sub,
     Mul,
@@ -73,31 +73,44 @@ BinaryOpKind :: enum {
     CmpGe,
 }
 
-BinaryOp :: struct {
+ExprBinaryOp :: struct {
     left: ^Expr,
-    op: BinaryOpKind,
+    op: ExprBinaryOpKind,
     right: ^Expr,
 }
 
-UnaryOpKind :: enum {
+ExprUnaryOpKind :: enum {
     Neg,
     Not,
 }
 
-UnaryOp :: struct {
+ExprUnaryOp :: struct {
     operand: ^Expr,
-    op: UnaryOpKind,
+    op: ExprUnaryOpKind,
 }
 
-Ident :: struct {
+ExprIdent :: struct {
     name: string,
 }
 
-Type :: enum {
+TypePrimitive :: enum {
     U8, U16, U32, U64,
     I8, I16, I32, I64,
     F32, F64,
     Bool,
+    String,
+}
+
+TypeNamed :: distinct string
+
+TypePointer :: struct {
+    base: ^Type,
+}
+
+Type :: union {
+    TypePrimitive,
+    TypeNamed,
+    TypePointer,
 }
 
 make_program :: proc(funcs: [dynamic]^Func) -> ^Program {
@@ -113,62 +126,80 @@ make_func :: proc(name: string, body: ^Stmt) -> ^Func {
     return func
 }
 
-make_block :: proc(statements: [dynamic]^Stmt) -> ^Stmt {
+make_stmt_block :: proc(statements: [dynamic]^Stmt) -> ^Stmt {
     stmt := new(Stmt)
-    stmt^ = Block { statements }
+    stmt^ = StmtBlock { statements }
     return stmt
 }
 
-make_if :: proc(condition: ^Expr, body: ^Stmt) -> ^Stmt {
+make_stmt_if :: proc(condition: ^Expr, body: ^Stmt) -> ^Stmt {
     stmt := new(Stmt)
-    stmt^ = If { condition, body }
+    stmt^ = StmtIf { condition, body }
     return stmt
 }
 
-make_for :: proc(condition: ^Expr, body: ^Stmt) -> ^Stmt {
+make_stmt_for :: proc(condition: ^Expr, body: ^Stmt) -> ^Stmt {
     stmt := new(Stmt)
-    stmt^ = For { condition, body }
+    stmt^ = StmtFor { condition, body }
     return stmt
 }
 
-make_call :: proc(func: ^Expr) -> ^Stmt {
+make_stmt_call :: proc(func: ^Expr) -> ^Stmt {
     stmt := new(Stmt)
-    stmt^ = Call { func }
+    stmt^ = StmtCall { func }
     return stmt
 }
 
-make_return :: proc() -> ^Stmt {
+make_stmt_return :: proc() -> ^Stmt {
     stmt := new(Stmt)
-    stmt^ = Return {}
+    stmt^ = StmtReturn {}
     return stmt
 }
 
-make_bool_lit :: proc(value: bool) -> ^Expr {
+make_expr_bool_lit :: proc(value: bool) -> ^Expr {
     expr := new(Expr)
-    expr^ = BoolLit { value }
+    expr^ = ExprBoolLit { value }
     return expr
 }
 
-make_number_lit :: proc(value: u64) -> ^Expr {
+make_expr_number_lit :: proc(value: u64) -> ^Expr {
     expr := new(Expr)
-    expr^ = NumberLit { value }
+    expr^ = ExprNumberLit { value }
     return expr
 }
 
-make_ident :: proc(name: string) -> ^Expr {
+make_expr_ident :: proc(name: string) -> ^Expr {
     expr := new(Expr)
-    expr^ = Ident { name }
+    expr^ = ExprIdent { name }
     return expr
 }
 
-make_binary_op :: proc(left: ^Expr, op: BinaryOpKind, right: ^Expr) -> ^Expr {
+make_expr_binary_op :: proc(left: ^Expr, op: ExprBinaryOpKind, right: ^Expr) -> ^Expr {
     expr := new(Expr)
-    expr^ = BinaryOp { left, op, right }
+    expr^ = ExprBinaryOp { left, op, right }
     return expr
 }
 
-make_unary_op :: proc(operand: ^Expr, op: UnaryOpKind) -> ^Expr {
+make_expr_unary_op :: proc(operand: ^Expr, op: ExprUnaryOpKind) -> ^Expr {
     expr := new(Expr)
-    expr^ = UnaryOp { operand, op }
+    expr^ = ExprUnaryOp { operand, op }
+    return expr
+}
+
+make_type_primitive :: proc(kind: TypePrimitive) -> ^Type {
+    expr := new(Type)
+    expr^ = kind
+    return expr
+}
+
+make_type_named :: proc(name: TypeNamed) -> ^Type {
+    expr := new(Type)
+    expr^ = name
+    return expr
+}
+
+make_type_pointer :: proc(to: ^Type) -> ^Type {
+    expr := new(Type)
+    expr^ = TypePointer { to }
     return expr
 }

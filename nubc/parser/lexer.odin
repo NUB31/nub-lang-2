@@ -20,6 +20,20 @@ TokenSymbol :: enum {
     CloseParen,
     OpenCurly,
     CloseCurly,
+
+    Caret,
+    U8,
+    U16,
+    U32,
+    U64,
+    I8,
+    I16,
+    I32,
+    I64,
+    F32,
+    F64,
+    Bool,
+    String,
 }
 
 Token :: struct {
@@ -127,6 +141,10 @@ lex :: proc(content: string) -> [dynamic]Token {
                 append(&tokens, Token { token_start, .CloseCurly })
                 i += 1
                 continue
+            case '^':
+                append(&tokens, Token { token_start, .Caret })
+                i += 1
+                continue
         }
 
         if is_alpha(content[i]) || content[i] == '_' {
@@ -149,6 +167,30 @@ lex :: proc(content: string) -> [dynamic]Token {
                     append(&tokens, Token { token_start, .For })
                 case "return":
                     append(&tokens, Token { token_start, .Return })
+                case "u8":
+                    append(&tokens, Token { token_start, .U8 })
+                case "u16":
+                    append(&tokens, Token { token_start, .U16 })
+                case "u32":
+                    append(&tokens, Token { token_start, .U32 })
+                case "u64":
+                    append(&tokens, Token { token_start, .U64 })
+                case "i8":
+                    append(&tokens, Token { token_start, .I8 })
+                case "i16":
+                    append(&tokens, Token { token_start, .I16 })
+                case "i32":
+                    append(&tokens, Token { token_start, .I32 })
+                case "i64":
+                    append(&tokens, Token { token_start, .I64 })
+                case "f32":
+                    append(&tokens, Token { token_start, .F32 })
+                case "f64":
+                    append(&tokens, Token { token_start, .F64 })
+                case "bool":
+                    append(&tokens, Token { token_start, .Bool })
+                case "string":
+                    append(&tokens, Token { token_start, .String })
                 case:
                     append(&tokens, Token { token_start, cast(TokenIdent)slice })
             }

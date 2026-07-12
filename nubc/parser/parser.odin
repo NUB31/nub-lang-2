@@ -42,26 +42,26 @@ parse_stmt :: proc(ctx: ^ParseContext) -> (stmt: ^Stmt, ok: bool) {
         }
         expect_symbol(ctx, .CloseCurly)
 
-        return make_block(statements), true
+        return make_stmt_block(statements), true
     }
 
     if peek_symbol(ctx, .If) {
         consume_token(ctx)
         condition := parse_expr(ctx) or_return
         body := parse_stmt(ctx) or_return
-        return make_if(condition, body), true
+        return make_stmt_if(condition, body), true
     }
 
     if peek_symbol(ctx, .For) {
         consume_token(ctx)
         condition := parse_expr(ctx) or_return
         body := parse_stmt(ctx) or_return
-        return make_for(condition, body), true
+        return make_stmt_for(condition, body), true
     }
 
     if peek_symbol(ctx, .Return) {
         consume_token(ctx)
-        return make_return(), true
+        return make_stmt_return(), true
     }
 
     expr := parse_expr(ctx) or_return
@@ -69,7 +69,7 @@ parse_stmt :: proc(ctx: ^ParseContext) -> (stmt: ^Stmt, ok: bool) {
     if peek_symbol(ctx, .OpenParen) {
         consume_token(ctx)
         expect_symbol(ctx, .CloseParen)
-        return make_call(expr), true
+        return make_stmt_call(expr), true
     }
 
     parse_error_here(ctx, "Expected '('")
@@ -83,7 +83,7 @@ parse_expr :: proc(ctx: ^ParseContext) -> (expr: ^Expr, ok: bool) {
         if op, ok := symbol_to_binop_op(symbol); ok {
             consume_token(ctx)
             right := parse_expr(ctx) or_return
-            return make_binary_op(left, op, right), true
+            return make_expr_binary_op(left, op, right), true
         }
     }
 
@@ -96,11 +96,11 @@ parse_expr_leaf :: proc(ctx: ^ParseContext) -> (expr: ^Expr, ok: bool) {
         case TokenStringLit:
             panic("parse_expr_leaf: string literals not implemented")
         case TokenNumberLit:
-            return make_number_lit(auto_cast it), true
+            return make_expr_number_lit(auto_cast it), true
         case TokenBoolLit:
-            return make_bool_lit(auto_cast it), true
+            return make_expr_bool_lit(auto_cast it), true
         case TokenIdent:
-            return make_ident(auto_cast it), true
+            return make_expr_ident(auto_cast it), true
         case TokenSymbol:
             panic("parse_expr_leaf: symbols not implemented")
     }
@@ -108,12 +108,86 @@ parse_expr_leaf :: proc(ctx: ^ParseContext) -> (expr: ^Expr, ok: bool) {
     panic("parse_expr_leaf: not implemented")
 }
 
-symbol_to_binop_op :: proc(symbol: TokenSymbol) -> (kind: BinaryOpKind, ok: bool) {
+symbol_to_binop_op :: proc(symbol: TokenSymbol) -> (kind: ExprBinaryOpKind, ok: bool) {
     #partial switch symbol {
         case .Plus: return .Add, true
         case .Minus: return .Sub, true
         case .Star: return .Mul, true
         case .FSlash: return .Div, true
+    }
+
+    return nil, false
+}
+
+parse_type :: proc(ctx: ^ParseContext) -> (type: ^Type, ok: bool) {
+    if peek_symbol(ctx, .Caret) {
+        consume_token(ctx);
+        to := parse_type(ctx) or_return
+        return make_type_pointer(to), true
+    }
+
+    if peek_symbol(ctx, .U8) {
+        consume_token(ctx);
+        return make_type_primitive(.U8), true
+    }
+
+    if peek_symbol(ctx, .U16) {
+        consume_token(ctx);
+        return make_type_primitive(.U16), true
+    }
+
+    if peek_symbol(ctx, .U32) {
+        consume_token(ctx);
+        return make_type_primitive(.U32), true
+    }
+
+    if peek_symbol(ctx, .U64) {
+        consume_token(ctx);
+        return make_type_primitive(.U64), true
+    }
+
+    if peek_symbol(ctx, .I8) {
+        consume_token(ctx);
+        return make_type_primitive(.I8), true
+    }
+
+    if peek_symbol(ctx, .I16) {
+        consume_token(ctx);
+        return make_type_primitive(.I16), true
+    }
+
+    if peek_symbol(ctx, .I32) {
+        consume_token(ctx);
+        return make_type_primitive(.I32), true
+    }
+
+    if peek_symbol(ctx, .I64) {
+        consume_token(ctx);
+        return make_type_primitive(.I64), true
+    }
+
+    if peek_symbol(ctx, .F32) {
+        consume_token(ctx);
+        return make_type_primitive(.F32), true
+    }
+
+    if peek_symbol(ctx, .F64) {
+        consume_token(ctx);
+        return make_type_primitive(.F64), true
+    }
+
+    if peek_symbol(ctx, .Bool) {
+        consume_token(ctx);
+        return make_type_primitive(.Bool), true
+    }
+
+    if peek_symbol(ctx, .String) {
+        consume_token(ctx);
+        return make_type_primitive(.String), true
+    }
+
+    if ident, ok := peek_ident(ctx); ok {
+        return make_type_named(cast(TypeNamed)ident), true
     }
 
     return nil, false
@@ -218,6 +292,16 @@ expect_ident :: proc(ctx: ^ParseContext) -> (ident: TokenIdent, ok: bool) {
     return
 }
 
+peek_ident :: proc(ctx: ^ParseContext) -> (ident: TokenIdent, ok: bool) {
+    token, token_ok := peek_token(ctx)
+    if !token_ok {
+        return "", false
+    }
+
+    ident, ok = token.value.(TokenIdent)
+    return
+}
+
 peek_symbol_any :: proc(ctx: ^ParseContext) -> (symbol: TokenSymbol, ok: bool) {
     token, token_ok := peek_token(ctx)
     if !token_ok {
@@ -272,6 +356,19 @@ symbol_as_string :: proc(symbol: TokenSymbol) -> string {
         case .CloseParen: return ")"
         case .OpenCurly: return "{"
         case .CloseCurly: return "}"
+        case .Caret: return "^"
+        case .U8: return "u8"
+        case .U16: return "u16"
+        case .U32: return "u32"
+        case .U64: return "u64"
+        case .I8: return "i8"
+        case .I16: return "i16"
+        case .I32: return "i32"
+        case .I64: return "i64"
+        case .F32: return "f32"
+        case .F64: return "f64"
+        case .Bool: return "bool"
+        case .String: return "string"
     }
 
     fmt.panicf("token_as_string: invalid symbol %v", symbol)
@@ -291,6 +388,19 @@ symbol_expected_error_message :: proc(symbol: TokenSymbol) -> string {
         case .CloseParen: return "Expected ')'"
         case .OpenCurly: return "Expected '{'"
         case .CloseCurly: return "Expected '}'"
+        case .Caret: return "Expected '^'"
+        case .U8: return "Expected 'u8'"
+        case .U16: return "Expected 'u16'"
+        case .U32: return "Expected 'u32'"
+        case .U64: return "Expected 'u64'"
+        case .I8: return "Expected 'i8'"
+        case .I16: return "Expected 'i16'"
+        case .I32: return "Expected 'i32'"
+        case .I64: return "Expected 'i64'"
+        case .F32: return "Expected 'f32'"
+        case .F64: return "Expected 'f64'"
+        case .Bool: return "Expected 'bool'"
+        case .String: return "Expected 'string'"
     }
 
     fmt.panicf("symbol_expected_error_message: invalid symbol %v", symbol)
