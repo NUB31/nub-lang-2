@@ -26,9 +26,11 @@ parse_func :: proc(ctx: ^ParseContext) -> (func: ^Func, ok: bool) {
     name := expect_ident(ctx) or_return
     expect_symbol(ctx, .OpenParen) or_return
     expect_symbol(ctx, .CloseParen) or_return
+
+    return_type := parse_type(ctx) or_return
     body := parse_stmt(ctx) or_return
 
-    return make_func(cast(string)name, body), true
+    return make_func(cast(string)name, return_type, body), true
 }
 
 parse_stmt :: proc(ctx: ^ParseContext) -> (stmt: ^Stmt, ok: bool) {

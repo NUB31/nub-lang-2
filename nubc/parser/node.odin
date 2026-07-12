@@ -6,6 +6,7 @@ Program :: struct {
 
 Func :: struct {
     name: string,
+    return_type: ^Type,
     body: ^Stmt,
 }
 
@@ -119,9 +120,10 @@ make_program :: proc(funcs: [dynamic]^Func) -> ^Program {
     return program
 }
 
-make_func :: proc(name: string, body: ^Stmt) -> ^Func {
+make_func :: proc(name: string, return_type: ^Type, body: ^Stmt) -> ^Func {
     func := new(Func)
     func.name = name
+    func.return_type = return_type
     func.body = body
     return func
 }
