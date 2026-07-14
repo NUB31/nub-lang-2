@@ -4,18 +4,18 @@ import "core:fmt"
 import "core:strings"
 
 @(private)
-format_operand :: proc(fi: ^fmt.Info, arg: any, verb: rune) -> bool {
+fmt_operand :: proc(fi: ^fmt.Info, arg: any, verb: rune) -> bool {
     switch it in arg.(Operand) {
-        case OperandTemp:  return format_operand_temp(fi, it, verb)
-        case OperandConst: return format_operand_const(fi, it, verb)
-        case OperandFunc:  return format_operand_func(fi, it, verb)
+        case OperandTemp:  return fmt_operand_temp(fi, it, verb)
+        case OperandConst: return fmt_operand_const(fi, it, verb)
+        case OperandFunc:  return fmt_operand_func(fi, it, verb)
     }
 
     return false
 }
 
 @(private)
-format_operand_temp :: proc(fi: ^fmt.Info, arg: any, verb: rune) -> bool {
+fmt_operand_temp :: proc(fi: ^fmt.Info, arg: any, verb: rune) -> bool {
     temp := arg.(OperandTemp)
     fmt.fmt_string(fi, "%t", verb)
     fmt.fmt_int(fi, u64(temp.num), false, 32, verb)
@@ -23,7 +23,7 @@ format_operand_temp :: proc(fi: ^fmt.Info, arg: any, verb: rune) -> bool {
 }
 
 @(private)
-format_operand_const :: proc(fi: ^fmt.Info, arg: any, verb: rune) -> bool {
+fmt_operand_const :: proc(fi: ^fmt.Info, arg: any, verb: rune) -> bool {
     const := arg.(OperandConst)
 
     switch it in const {
@@ -44,7 +44,7 @@ format_operand_const :: proc(fi: ^fmt.Info, arg: any, verb: rune) -> bool {
 }
 
 @(private)
-format_operand_func :: proc(fi: ^fmt.Info, arg: any, verb: rune) -> bool {
+fmt_operand_func :: proc(fi: ^fmt.Info, arg: any, verb: rune) -> bool {
     func := arg.(OperandFunc)
     fmt.fmt_string(fi, "$", verb)
     fmt.fmt_string(fi, func.name, verb)
@@ -53,13 +53,13 @@ format_operand_func :: proc(fi: ^fmt.Info, arg: any, verb: rune) -> bool {
 
 qbe_emit :: proc(sb: ^strings.Builder, program: ^Program) {
     err: fmt.Register_User_Formatter_Error
-    err = fmt.register_user_formatter(typeid_of(Operand), format_operand)
+    err = fmt.register_user_formatter(typeid_of(Operand), fmt_operand)
     assert(err == .None || err == .Formatter_Previously_Found)
-    err = fmt.register_user_formatter(typeid_of(OperandConst), format_operand_const)
+    err = fmt.register_user_formatter(typeid_of(OperandConst), fmt_operand_const)
     assert(err == .None || err == .Formatter_Previously_Found)
-    err = fmt.register_user_formatter(typeid_of(OperandFunc), format_operand_func)
+    err = fmt.register_user_formatter(typeid_of(OperandFunc), fmt_operand_func)
     assert(err == .None || err == .Formatter_Previously_Found)
-    err = fmt.register_user_formatter(typeid_of(OperandTemp), format_operand_temp)
+    err = fmt.register_user_formatter(typeid_of(OperandTemp), fmt_operand_temp)
     assert(err == .None || err == .Formatter_Previously_Found)
 
     for name, &func in program.funcs {
