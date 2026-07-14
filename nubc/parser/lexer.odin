@@ -183,48 +183,27 @@ lex :: proc(content: string) -> [dynamic]Token {
             slice := content[token_start:i]
 
             switch slice {
-                case "func":
-                    append(&tokens, Token { token_start, .Func })
-                case "true":
-                    append(&tokens, Token { token_start, true })
-                case "false":
-                    append(&tokens, Token { token_start, false })
-                case "if":
-                    append(&tokens, Token { token_start, .If })
-                case "for":
-                    append(&tokens, Token { token_start, .For })
-                case "let":
-                    append(&tokens, Token { token_start, .Let })
-                case "return":
-                    append(&tokens, Token { token_start, .Return })
-                case "u8":
-                    append(&tokens, Token { token_start, .U8 })
-                case "u16":
-                    append(&tokens, Token { token_start, .U16 })
-                case "u32":
-                    append(&tokens, Token { token_start, .U32 })
-                case "u64":
-                    append(&tokens, Token { token_start, .U64 })
-                case "i8":
-                    append(&tokens, Token { token_start, .I8 })
-                case "i16":
-                    append(&tokens, Token { token_start, .I16 })
-                case "i32":
-                    append(&tokens, Token { token_start, .I32 })
-                case "i64":
-                    append(&tokens, Token { token_start, .I64 })
-                case "f32":
-                    append(&tokens, Token { token_start, .F32 })
-                case "f64":
-                    append(&tokens, Token { token_start, .F64 })
-                case "bool":
-                    append(&tokens, Token { token_start, .Bool })
-                case "string":
-                    append(&tokens, Token { token_start, .String })
-                case "void":
-                    append(&tokens, Token { token_start, .Void })
-                case:
-                    append(&tokens, Token { token_start, cast(TokenIdent)slice })
+                case "func":   append(&tokens, Token { token_start, .Func })
+                case "true":   append(&tokens, Token { token_start, true })
+                case "false":  append(&tokens, Token { token_start, false })
+                case "if":     append(&tokens, Token { token_start, .If })
+                case "for":    append(&tokens, Token { token_start, .For })
+                case "let":    append(&tokens, Token { token_start, .Let })
+                case "return": append(&tokens, Token { token_start, .Return })
+                case "u8":     append(&tokens, Token { token_start, .U8 })
+                case "u16":    append(&tokens, Token { token_start, .U16 })
+                case "u32":    append(&tokens, Token { token_start, .U32 })
+                case "u64":    append(&tokens, Token { token_start, .U64 })
+                case "i8":     append(&tokens, Token { token_start, .I8 })
+                case "i16":    append(&tokens, Token { token_start, .I16 })
+                case "i32":    append(&tokens, Token { token_start, .I32 })
+                case "i64":    append(&tokens, Token { token_start, .I64 })
+                case "f32":    append(&tokens, Token { token_start, .F32 })
+                case "f64":    append(&tokens, Token { token_start, .F64 })
+                case "bool":   append(&tokens, Token { token_start, .Bool })
+                case "string": append(&tokens, Token { token_start, .String })
+                case "void":   append(&tokens, Token { token_start, .Void })
+                case:          append(&tokens, Token { token_start, cast(TokenIdent)slice })
             }
 
             continue
