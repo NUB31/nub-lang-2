@@ -14,6 +14,8 @@ main :: proc() {
         os.exit(1)
     }
 
+    fmt.set_user_formatters(new(map[typeid]fmt.User_Formatter))
+
     for arg in os.args[1:] {
         file_content, err := os.read_entire_file(arg, context.allocator)
         if err != nil {
@@ -41,10 +43,11 @@ compile_file :: proc(file_name: string, file_content: string) {
 
     ir_ctx: ir.Context
     gen_program(&ir_ctx, program)
-    ir.ir_dump_program(&ir_ctx.program)
 
     sb: strings.Builder
     ir.qbe_emit(&sb, &ir_ctx.program)
+
+    fmt.print(strings.to_string(sb))
 
     if err := os.make_directory(".build"); err != nil && err != .Exist {
         os.print_error(os.stderr, err, "failed to create build output directory. os error")

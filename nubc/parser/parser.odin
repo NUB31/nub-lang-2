@@ -113,7 +113,7 @@ parse_stmt :: proc(ctx: ^ParseContext) -> (stmt: ^Stmt, ok: bool) {
 parse_expr :: proc(ctx: ^ParseContext) -> (expr: ^Expr, ok: bool) {
     left := parse_expr_leaf(ctx) or_return
 
-    if symbol, ok := peek_symbol(ctx); !ok {
+    if symbol, ok := peek_symbol(ctx); ok {
         if op, ok := symbol_to_binop_op(symbol); ok {
             consume_token(ctx)
             right := parse_expr(ctx) or_return
