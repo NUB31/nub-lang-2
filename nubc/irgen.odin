@@ -30,17 +30,16 @@ gen_func :: proc(ctx: ^ir.Context, func: ^parser.Func) {
 gen_stmt :: proc(ctx: ^ir.Context, stmt: ^parser.Stmt) {
     switch &it in stmt {
         case parser.StmtBlock: {
-            gen_block(ctx, &it)
+            for it in it.statements {
+                gen_stmt(ctx, it)
+            }
         }
-        case parser.StmtIf: {
+        case parser.StmtIf:
             gen_if(ctx, &it)
-        }
-        case parser.StmtFor:  {
+        case parser.StmtFor:
             gen_for(ctx, &it)
-        }
-        case parser.StmtReturn: {
+        case parser.StmtReturn:
             ir.ret(ctx)
-        }
         case parser.StmtCall: {
             func := gen_expr(ctx, it.func)
             parameters: [dynamic]ir.Operand
@@ -51,9 +50,8 @@ gen_stmt :: proc(ctx: ^ir.Context, stmt: ^parser.Stmt) {
 
             ir.call(ctx, func, parameters)
         }
-        case parser.StmtVarDecl: {
+        case parser.StmtVarDecl:
             vars[it.name] = gen_expr(ctx, it.value)
-        }
         case parser.StmtPrint: {
             parameters: [dynamic]ir.Operand
             value := gen_expr(ctx, it.value)
@@ -73,12 +71,6 @@ gen_stmt :: proc(ctx: ^ir.Context, stmt: ^parser.Stmt) {
                 case .Bool: ir.call(ctx, ir.OperandFunc { "_runtime_print_bool" }, parameters)
             }
         }
-    }
-}
-
-gen_block :: proc(ctx: ^ir.Context, stmt: ^parser.StmtBlock) {
-    for it in stmt.statements {
-        gen_stmt(ctx, it)
     }
 }
 
