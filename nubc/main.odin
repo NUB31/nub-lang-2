@@ -4,7 +4,7 @@ import "core:strings"
 import "core:os"
 import "core:fmt"
 import "ir"
-import "parser"
+import parser "parser2"
 
 VERBOSE := true
 

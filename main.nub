@@ -2,11 +2,13 @@ func main(): void {
     let a: u32 = 1
     let b: u32 = 1
 
+    uwu()
+
     @print(a / b)
 }
 
 func uwu(): void {
-    if false {
+    if true {
     }
     for false {
     }

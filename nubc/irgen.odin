@@ -2,7 +2,7 @@ package main
 
 import "core:fmt"
 import "ir"
-import "parser"
+import parser "parser2"
 
 funcs: map[string]ir.OperandFunc
 vars: map[string]ir.Operand
